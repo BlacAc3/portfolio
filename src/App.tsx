@@ -42,10 +42,12 @@ const usePrefetchPages = () =>
   }, []);
 
 import { useLenisSetup } from "./hooks/useLenisSetup";
+import { usePageMeta } from "./hooks/usePageMeta";
 
 const App = () => {
   const location = useLocation();
   useLenisSetup();
+  usePageMeta(location.pathname);
   usePrefetchPages();
   const palette = usePalette();
 
