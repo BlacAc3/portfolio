@@ -1,116 +1,103 @@
-import { useEffect, useRef, useState } from "react";
-import HeroSection from "../components/Home/HeroSection";
-import BentoShowcase from "../components/Bento3D/BentoShowcase";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { HiArrowRight, HiXMark } from "react-icons/hi2";
 import me from "../assets/me.webp";
-import { RiCloseLine } from "react-icons/ri";
+import BentoBox from "../components/Bento3D/BentoBox";
+import BoxPanel from "../components/Bento3D/BoxPanel";
+import BoxLinks from "../components/Home/BoxLinks";
+import HeroSection from "../components/Home/HeroSection";
+import SelectedWork from "../components/Home/SelectedWork";
+import Panel from "../components/Shared/Panel";
+import { useHoliday } from "../holidays/useHoliday";
+import { hasWebGL } from "../hooks/useMediaQuery";
 import { useSanity } from "../hooks/useSanity";
-import { hasWebGL, usePrefersReducedMotion } from "../hooks/useMediaQuery";
 
 interface SiteSettings {
   experience?: string;
-  projectsCompleted?: string;
-  happyClients?: string;
-  heroTagline?: string;
 }
 
 const Home = () => {
-  const [isImageExpanded, setIsImageExpanded] = useState(false);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const reduced = usePrefersReducedMotion();
+  const [active, setActive] = useState<number | null>(null);
+  const [photo, setPhoto] = useState(false);
   const [webgl] = useState(hasWebGL);
-  const showcase3D = webgl && !reduced;
-
+  const { holiday, putAway } = useHoliday();
+  const [presses, setPresses] = useState(0);
   const { data: settings } = useSanity<SiteSettings>(`*[_type == "siteSettings"][0]`);
 
-  // Lightbox: focus the close button, close on Escape, lock page scroll.
-  useEffect(() => {
-    if (!isImageExpanded) return;
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsImageExpanded(false);
-    };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-      previouslyFocused?.focus?.();
-    };
-  }, [isImageExpanded]);
-
   return (
-    <div className="overflow-x-clip">
-      <AnimatePresence>
-        {isImageExpanded && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Photo of Aaron"
-            className="fixed inset-0 z-[100] bg-canvas/95 flex items-center justify-center p-4 backdrop-blur-sm"
-            onClick={() => setIsImageExpanded(false)}
-          >
-            <button
-              ref={closeRef}
-              type="button"
-              aria-label="Close photo"
-              className="absolute top-6 right-6 text-ink p-2 hover:bg-ink/10 rounded-full transition-colors"
-              onClick={() => setIsImageExpanded(false)}
-            >
-              <RiCloseLine size={32} aria-hidden="true" />
-            </button>
-            <motion.img
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              src={me}
-              alt="Aaron full view"
-              className="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <>
+      <HeroSection
+        box={webgl && <BentoBox active={active} onSelect={setActive} holiday={holiday} holidayPresses={presses} />}
+        note={
+          holiday && (
+            <div className="mt-8 max-w-[19rem] border-t border-ink/10 pt-4 text-[15px] leading-relaxed md:mt-12">
+              {!webgl && (
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="mb-3 h-12 w-12 fill-none stroke-accent stroke-[1.4]" strokeLinejoin="round" strokeLinecap="round">
+                  <path d={holiday.ornament} />
+                </svg>
+              )}
+              <p>{holiday.greeting}</p>
+              <div className="flex gap-x-6 font-semibold text-accent underline underline-offset-4">
+                {webgl && holiday.action && (
+                  <button type="button" onClick={() => setPresses((n) => n + 1)} className="min-h-11 underline">
+                    {holiday.action}
+                  </button>
+                )}
+                <button type="button" onClick={putAway} className="min-h-11 underline">
+                  Put away
+                </button>
+              </div>
+            </div>
+          )
+        }
+      >
+        <BoxLinks onSelect={setActive} />
+      </HeroSection>
 
-      {/* The hero is the showcase's first screen: the box resting under the
-          headline is the same box that opens into the pages below. */}
-      <BentoShowcase
-        experience={settings?.experience}
-        onExpandImage={() => setIsImageExpanded(true)}
-        hero={<HeroSection standalone={!showcase3D} />}
-      />
+      <SelectedWork />
 
-      {/* 3. THE CALL TO ACTION */}
-      <section className="py-20 md:py-32 text-center relative">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 px-6"
-        >
-          <h2 className="text-3xl md:text-[100px] font-black tracking-[-0.07em] leading-[0.8] md:leading-[0.75] mb-12 md:mb-16 uppercase">
-            READY TO <br />
-            <span className="text-accent">ACCELERATE?</span>
-          </h2>
+      <section className="mx-auto max-w-7xl px-5 pb-24 pt-16 sm:px-6 md:px-8 md:pb-36 md:pt-28">
+        <h2 className="text-[clamp(2.4rem,9vw,88px)] font-black uppercase leading-[0.88] tracking-[-0.06em]">
+          Ready to <br />
+          <span className="text-accent">accelerate?</span>
+        </h2>
+        <div className="mt-8 flex flex-col items-start gap-7 md:mt-10 md:flex-row md:items-center md:gap-12">
+          <p className="max-w-[30ch] text-lg leading-relaxed text-muted">
+            Design that moves. Engineering that lasts. Let&apos;s build the next one together.
+          </p>
           <Link
             to="/contact"
-            className="px-8 py-5 md:px-12 md:py-6 bg-accent text-canvas rounded-full font-black uppercase tracking-widest hover:scale-105 transition-transform duration-300 inline-block shadow-[0_20px_60px_-15px_rgb(var(--accent-rgb)/0.4)] font-tech text-xs md:text-sm"
+            className="press inline-flex min-h-14 items-center gap-3 rounded-full bg-accent px-8 text-base font-bold text-canvas"
           >
-            Start a Conversation
+            Start a conversation
+            <HiArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
-        </motion.div>
-
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] md:w-[600px] md:h-[600px] bg-accent/15 blur-[80px] md:blur-[180px] rounded-full -z-10 pointer-events-none will-change-[filter,transform]" />
+        </div>
       </section>
-    </div>
+
+      <BoxPanel
+        active={active}
+        onChange={setActive}
+        experience={settings?.experience}
+        onExpandImage={() => setPhoto(true)}
+      />
+      <Panel
+        open={photo}
+        onClose={() => setPhoto(false)}
+        label="Photo of Aaron"
+        className="max-h-none max-w-none overflow-hidden rounded-2xl bg-surface"
+      >
+        <img src={me} alt="Aaron, standing in front of a red Porsche" className="block max-h-[90svh] max-w-[92vw] object-contain" />
+        <button
+          type="button"
+          aria-label="Close photo"
+          onClick={() => setPhoto(false)}
+          className="press absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-surface text-ink"
+        >
+          <HiXMark aria-hidden="true" className="h-5 w-5" />
+        </button>
+      </Panel>
+    </>
   );
 };
 

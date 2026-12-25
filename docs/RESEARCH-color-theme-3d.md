@@ -11,12 +11,16 @@
 - `[data-theme]` sits on `<html>`, with Tailwind v4 `@custom-variant dark/light`.
 - An inline `<head>` script applies the stored choice or the OS preference before first paint, so the wrong theme never flashes.
 - The choice persists in `localStorage`. Until the visitor picks, the site follows the OS.
-- The toggle uses a View Transitions circular reveal; with reduced motion it switches instantly.
+- The toggle uses a View Transitions sunrise/moonrise; with reduced motion it switches instantly.
 
-## 3D models (About / Contact / Work)
-- All three are procedural geometry, so no model or HDR downloads; lighting comes from `Lightformer`s.
-- Each model is lazy-loaded with `React.lazy` and mounted only near the viewport. It uses `frameloop="never"` off screen and `"demand"` under reduced motion.
-- Each model is a `role="img"` with a text description. Information shown in the model (stack layers, skills) is also present as real DOM text.
+## Fitting 3D objects into the layout
+- **Objects sit on the page.** Transparent canvas, the page's own colour behind it, and a contact shadow. No frame, no glow.
+- **Text and objects get their own lanes.** On wide screens the shelf stays put beside scrolling text; on phones it sits above it. [The Pudding, sticky scrollytelling](https://pudding.cool/process/scrollytelling-sticky/)
+- **Scrolling is never altered.** Steps are short and the stops are always listed. [NN/g, scrolljacking](https://www.nngroup.com/articles/scrolljacking-101/)
+- **Phones get their own layout,** nothing depends on hover, and heights don't jump with the address bar. [The Pudding, responsive scrollytelling](https://pudding.cool/process/responsive-scrollytelling/)
+- **Every object has a labelled button.** Unlabelled interactivity goes unused. [Baymard, on AR features](https://baymard.com/blog/deprioritize-view-in-room-augmented-reality)
+- **Draw only when something moves.** [React Three Fiber, scaling performance](https://r3f.docs.pmnd.rs/advanced/scaling-performance)
+- House rule, not from a source: the camera never tilts or turns. The shelf edge is a level line of the layout, and the stack's trays line up with the rows of the list beside them.
 
 ## Sources
 - https://atmos.style/blog/dark-mode-ui-best-practices

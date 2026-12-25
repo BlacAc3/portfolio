@@ -20,7 +20,7 @@ const Footer = () => {
           >
             Blacac3<span className="text-accent">.</span>
           </Link>
-          <p className="mt-1 text-sm text-ink/60">
+          <p className="mt-1 text-sm text-muted">
             © {currentYear} Aaron Ezeala. Designed &amp; engineered in-house.
           </p>
         </div>

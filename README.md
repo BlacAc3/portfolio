@@ -1,6 +1,6 @@
 # Portfolio v2 - High-Fidelity Design & Engineering
 
-A modern, high-performance portfolio built with React 19, Vite, Tailwind CSS, Framer Motion, and GSAP. Dynamic content is powered by Sanity CMS, and communications are handled via EmailJS.
+A modern, high-performance portfolio built with React 19, Vite, Tailwind CSS, Framer Motion and three.js. Dynamic content is powered by Sanity CMS, and communications are handled via EmailJS.
 
 ## 🚀 Quick Start
 
@@ -64,6 +64,22 @@ Contact form submissions are handled directly via the EmailJS Browser SDK.
 
 ### Form Logic
 The form uses `formRef` and `emailjs.sendForm` for robust, client-side delivery without a dedicated backend.
+
+---
+
+## 🎁 Holidays
+
+On certain dates the box on the home page is dressed up. `src/holidays/calendar.ts` decides which holiday it is from the visitor's own calendar day, `registry.ts` holds each greeting, and every scene is a separate file that only downloads on its day.
+
+Preview one on any day with `?holiday=<id>`: `new-years-eve`, `new-year`, `valentines`, `easter`, `eid`, `linux-birthday`, `independence`, `halloween`, `christmas`, `boxing-day`. Christmas also adds a tree to the car on `/about?holiday=christmas`.
+
+To add one: give it an id and date in `calendar.ts`, an entry in `registry.ts`, and a scene that stands on the box's `LEDGE`.
+
+## 🪵 3D objects
+
+- Materials (wood, ceramic, linen, brass) are drawn in code in `src/components/Three/materials.ts`.
+- Canvases use `frameloop="demand"`: they draw only while something moves.
+- `pnpm models` rebuilds the car, bike and glove from `models-src/` (not committed).
 
 ---
 

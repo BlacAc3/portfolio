@@ -1,127 +1,164 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-import { Sparkles, Trail } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { PALETTE, useTheme } from "../../contexts/ThemeContext";
-import { ModelCanvas, PointerRig, StudioLights } from "./shared";
-import type { ModelProps } from "./ModelStage";
-import { PLANE_LAUNCH_EVENT } from "./planeEvents";
+import { useTheme } from "../../contexts/ThemeContext";
+import Daylight from "./Daylight";
+import { block, brassMaterial, disposeMaterial, linenMaterial, woodMaterial } from "./materials";
 
+/**
+ * A folded letter on a linen desk pad, next to the Send button. The canvas
+ * covers the whole form, but draws only in `slot`, until a message is sent:
+ * then the plane lifts off, crosses the form once and is gone.
+ */
 
-/** A folded paper dart, nose pointing +X. Two wings, two keel flaps. */
-const usePlaneGeometry = () =>
-  useMemo(() => {
-    const N = [1.5, 0, 0]; // nose
-    const T = [-1.1, 0.02, 0]; // tail, on the spine
-    const L = [-1.1, 0.22, 0.95]; // left wing tip
-    const R = [-1.1, 0.22, -0.95]; // right wing tip
-    const K = [-1.1, -0.38, 0]; // keel bottom
-    const tris = [
-      [N, T, L],
-      [N, R, T],
-      [N, K, T],
-      [N, T, K],
-    ].flat(2);
-    const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(tris, 3));
-    g.computeVertexNormals();
-    return g;
-  }, []);
+const TILT = (42 * Math.PI) / 180;
+const FLIGHT = 2.6;
 
-const Plane = ({ reduced }: { reduced: boolean }) => {
+/** A folded paper dart, nose toward +x: two wings and the open fold between them. */
+const dart = () => {
+  const N = [1.5, 0, 0];
+  const L = [-1.1, 0.06, 0.17];
+  const R = [-1.1, 0.06, -0.17];
+  const K = [-1.1, -0.4, 0];
+  const tris = [
+    [N, [-1.1, 0.3, 0.98], L],
+    [N, R, [-1.1, 0.3, -0.98]],
+    [N, L, K],
+    [N, K, R],
+  ].flat(2);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(tris, 3));
+  g.computeVertexNormals();
+  return g;
+};
+
+export interface Slot {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+const Desk = ({ slot, sent, still }: { slot: Slot; sent: boolean; still: boolean }) => {
   const { theme } = useTheme();
-  const p = PALETTE[theme];
-  const geometry = usePlaneGeometry();
-  const ref = useRef<THREE.Group>(null);
-  const boost = useRef(0);
-  const loop = useRef(0);
-  const prev = useRef(new THREE.Vector3());
+  const camera = useThree((s) => s.camera) as THREE.OrthographicCamera;
+  const size = useThree((s) => s.size);
+  const invalidate = useThree((s) => s.invalidate);
+  const plane = useRef<THREE.Group>(null);
+  const t = useRef(0);
+  const zoom = Math.min(slot.w / 4.9, slot.h / 2.75);
 
   useEffect(() => {
-    const onLaunch = () => {
-      boost.current = 1;
-    };
-    window.addEventListener(PLANE_LAUNCH_EVENT, onLaunch);
-    return () => window.removeEventListener(PLANE_LAUNCH_EVENT, onLaunch);
-  }, []);
+    camera.zoom = zoom;
+    camera.near = -60;
+    camera.far = 60;
+    // Put the middle of the pad on the middle of its slot.
+    const dx = (slot.x + slot.w / 2 - size.width / 2) / zoom;
+    const dy = (slot.y + slot.h / 2 - size.height / 2) / zoom;
+    camera.position.set(-dx, dy * Math.cos(TILT) + Math.sin(TILT) * 20, -dy * Math.sin(TILT) + Math.cos(TILT) * 20);
+    camera.rotation.set(-TILT, 0, 0);
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, zoom, slot, size, invalidate]);
 
-  useFrame(({ clock }, dt) => {
-    const g = ref.current;
+  useEffect(() => {
+    t.current = 0;
+    invalidate();
+  }, [sent, invalidate]);
+
+  const kit = useMemo(
+    () => ({
+      wood: woodMaterial("#8b6243"),
+      linen: linenMaterial("#d8ccb8"),
+      brass: brassMaterial(),
+      paper: new THREE.MeshStandardMaterial({ color: "#fbf6ec", roughness: 0.9, side: THREE.DoubleSide, flatShading: true }),
+      ink: new THREE.MeshStandardMaterial({ color: "#2b2219", roughness: 0.5 }),
+      board: block(4.5, 0.14, 2.9, 0.06, "x", 0.22),
+      cloth: block(4.2, 0.04, 2.6, 0.02, "x", 1.1),
+      dart: dart(),
+    }),
+    [],
+  );
+  useEffect(
+    () => () => Object.values(kit).forEach((x) => (x instanceof THREE.Material ? disposeMaterial(x as THREE.MeshStandardMaterial) : x.dispose())),
+    [kit],
+  );
+  useEffect(() => invalidate(), [theme, invalidate]);
+
+  // Up over the form in one long curve, getting smaller as it goes.
+  const path = useMemo(() => {
+    const up = size.height / zoom;
+    const left = (slot.x + slot.w / 2) / zoom;
+    return new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.35, 0.5, 0.1),
+      new THREE.Vector3(1.1, 1.1, 0),
+      new THREE.Vector3(1.2, up * 0.3, -1),
+      new THREE.Vector3(-left * 0.45, up * 0.55, -1.5),
+      new THREE.Vector3(-left * 0.2, up * 1.15, -2),
+    ]);
+  }, [size.height, slot, zoom]);
+
+  useFrame((_, delta) => {
+    const g = plane.current;
     if (!g) return;
-    const t = reduced ? 0.6 : clock.elapsedTime * 0.45;
-    // Lazy figure-eight, with a vertical loop added when launched.
-    boost.current = Math.max(0, boost.current - dt * 0.45);
-    loop.current += dt * boost.current * 5.5;
-    const x = Math.sin(t) * 1.9;
-    const z = Math.sin(t * 2) * 0.8;
-    const y = Math.sin(t * 1.3) * 0.25 + Math.sin(loop.current) * boost.current * 0.9;
-    g.position.set(x, y, z);
-
-    // Point along the velocity, bank into the turn.
-    const vel = g.position.clone().sub(prev.current);
-    if (vel.lengthSq() > 1e-7) {
-      const heading = Math.atan2(-vel.z, vel.x);
-      const pitch = Math.atan2(vel.y, Math.hypot(vel.x, vel.z));
-      g.rotation.set(0, 0, 0);
-      g.rotateY(heading);
-      g.rotateZ(pitch);
-      g.rotateX(-Math.cos(t * 2) * 0.55 + boost.current * Math.sin(loop.current) * 0.4);
+    if (sent && t.current < 1) {
+      t.current = still ? 1 : Math.min(1, t.current + Math.min(delta, 1 / 30) / FLIGHT);
+      invalidate();
     }
-    prev.current.copy(g.position);
+    const k = t.current;
+    g.visible = k < 1;
+    if (k === 0) {
+      g.position.set(-0.35, 0.5, 0.1);
+      g.rotation.set(0.12, 0.42, 0.02);
+      g.scale.setScalar(1);
+      return;
+    }
+    const e = k * k * (1.6 - 0.6 * k);
+    path.getPointAt(Math.min(1, e), g.position);
+    const dir = path.getTangentAt(Math.min(1, e));
+    const facing = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
+    // Eases out of its resting pose into the line of flight.
+    const rest = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, 0.42, 0.02));
+    g.quaternion.slerpQuaternions(rest, facing, Math.min(1, k * 5));
+    g.scale.setScalar(1 - 0.55 * k);
   });
 
-  const paper = theme === "light" ? "#f6f0e6" : "#f2e9db";
-
   return (
-    <Trail
-      width={1.4}
-      length={reduced ? 0 : 5}
-      decay={1.2}
-      color={p.accent}
-      attenuation={(w) => w * w}
-    >
-      <group ref={ref} scale={0.62}>
-        <mesh geometry={geometry} castShadow>
-          <meshStandardMaterial
-            color={paper}
-            roughness={0.75}
-            side={THREE.DoubleSide}
-            flatShading
-          />
+    <>
+      <Daylight theme={theme} reach={4} />
+      <mesh geometry={kit.board} material={kit.wood} position-y={-0.09} castShadow receiveShadow />
+      <mesh geometry={kit.cloth} material={kit.linen} receiveShadow />
+      {/* A pen */}
+      <group position={[1.55, 0.1, 0.1]} rotation={[Math.PI / 2, 0, 0.22]}>
+        <mesh material={kit.ink} castShadow>
+          <cylinderGeometry args={[0.065, 0.065, 1.35, 24]} />
         </mesh>
-        {/* gold centre crease */}
-        <mesh position={[0.2, 0.012, 0]} rotation={[0, 0, -0.008]}>
-          <boxGeometry args={[2.6, 0.012, 0.012]} />
-          <meshStandardMaterial color={p.accent} metalness={0.8} roughness={0.3} />
+        <mesh material={kit.brass} position-y={0.8} castShadow>
+          <coneGeometry args={[0.065, 0.26, 24]} />
+        </mesh>
+        <mesh material={kit.brass} position-y={-0.05}>
+          <cylinderGeometry args={[0.069, 0.069, 0.06, 24]} />
         </mesh>
       </group>
-    </Trail>
+      <group ref={plane}>
+        <mesh geometry={kit.dart} material={kit.paper} castShadow />
+      </group>
+    </>
   );
 };
 
-const PaperPlane = ({ active, reduced }: ModelProps) => {
-  const { theme } = useTheme();
-  const p = PALETTE[theme];
-  return (
-    <ModelCanvas active={active} reduced={reduced} camera={{ position: [0, 1.6, 6.5], fov: 34 }}>
-      <StudioLights theme={theme} />
-      <PointerRig baseX={0.12} strength={0.25} enabled={!reduced}>
-        <Plane reduced={reduced} />
-        {!reduced && (
-          <Sparkles count={40} scale={[6, 3, 3]} size={2.4} speed={0.3} opacity={0.7} color={p.accent} />
-        )}
-        {/* Orbit ring the plane circles — the "signal" it carries. */}
-        <mesh rotation={[Math.PI / 2 - 0.15, 0, 0]} position={[0, -0.9, 0]}>
-          <torusGeometry args={[2.2, 0.008, 8, 128]} />
-          <meshBasicMaterial color={p.accent} transparent opacity={0.45} toneMapped={false} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2 - 0.15, 0, 0]} position={[0, -0.9, 0]}>
-          <torusGeometry args={[1.4, 0.006, 8, 96]} />
-          <meshBasicMaterial color={p.accent} transparent opacity={0.25} toneMapped={false} />
-        </mesh>
-      </PointerRig>
-    </ModelCanvas>
-  );
-};
+const PaperPlane = (props: { slot: Slot; sent: boolean; still: boolean }) => (
+  <Canvas
+    orthographic
+    frameloop="demand"
+    shadows="percentage"
+    dpr={[1, 1.75]}
+    gl={{ antialias: true, alpha: true, toneMapping: THREE.NeutralToneMapping }}
+    style={{ pointerEvents: "none" }}
+    aria-hidden="true"
+  >
+    <Desk {...props} />
+  </Canvas>
+);
 
 export default PaperPlane;

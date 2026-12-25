@@ -17,6 +17,8 @@ import {
   meshopt,
   prune,
   simplify,
+  simplifyPrimitive,
+  weldPrimitive,
   textureCompress,
   weld,
 } from "@gltf-transform/functions";
@@ -50,6 +52,31 @@ const dropMaterials = (doc, names) => {
       if (names.includes(p.getMaterial()?.getName())) p.dispose();
 };
 
+/** Drop vertex data nothing on the page uses; it also blocks simplifying. */
+const dropAttributes = (doc, pattern) => {
+  for (const mesh of doc.getRoot().listMeshes())
+    for (const p of mesh.listPrimitives())
+      for (const name of p.listSemantics()) if (pattern.test(name)) p.setAttribute(name, null);
+};
+
+/** Colour maps only: at shelf size the rest can't be seen. */
+const colourMapsOnly = (doc) => {
+  for (const m of doc.getRoot().listMaterials())
+    m.setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null);
+};
+
+/** Simplify hidden or dark parts much harder than the ones people look at. */
+const coarsen = (doc, keep, ratio, error) => {
+  for (const mesh of doc.getRoot().listMeshes())
+    for (const p of mesh.listPrimitives()) {
+      if (keep.test(p.getMaterial()?.getName() ?? "")) continue;
+      // Split normals pin every edge in place. Without them three shades flat.
+      p.setAttribute("NORMAL", null);
+      weldPrimitive(p);
+      simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error });
+    }
+};
+
 const stripLights = (doc) => {
   for (const ext of doc.getRoot().listExtensionsUsed())
     if (ext.extensionName === "KHR_lights_punctual") ext.dispose();
@@ -81,41 +108,38 @@ async function build({ src, out, edit, ratio, error = 0.0008, texSize, merge = f
   console.log(`${out.padEnd(22)} ${Math.round(before)} → ${Math.round(tris(doc))} tris, ${kb} KB`);
 }
 
-// Ferrari 812: badges off, one wheel design (instanced ×4 at runtime).
+// Ferrari 812: badges off, one wheel design (instanced ×4 at runtime), and
+// without the tuning kit the file lays over the real car's bumpers.
 await build({
   src: "ferrari_812.glb",
   out: "ferrari-812.glb",
-  ratio: 0.6,
-  texSize: 1024,
+  // Seen at shelf size, so the cabin and undertray can be coarse.
+  ratio: 0.2,
+  error: 0.003,
+  texSize: 512,
   edit: (doc) => {
+    dropAttributes(doc, /^(TEXCOORD|TANGENT|COLOR)/);
     dropMaterials(doc, ["logo_812", "emblem_812", "ferrari812_logo_wheel", "emblemsteer_812", "material_0"]);
     for (const n of doc.getRoot().listNodes())
-      if (["812_wheel_1", "812_wheel_2", "812_wheel_custom"].includes(n.getName())) {
+      if (["812_wheel_1", "812_wheel_2", "812_wheel_custom", "812_spoiler", "812_bumper_b_F", "812_bumper_b_R"].includes(n.getName())) {
         n.traverse((c) => c !== n && c.dispose());
         n.dispose();
       }
+    coarsen(doc, /^body_812$/, 0.15, 0.012);
   },
 });
 
-// Ferrari F12berlinetta, parked at the meet: badges, plates and the
-// cabin's small parts go; it's only ever seen from outside.
+await build({ src: "boxing_gloves.glb", out: "boxing-glove.glb", ratio: 1, texSize: 1024 });
 await build({
-  src: "ferrari_f12_berlinetta.glb",
-  out: "ferrari-f12.glb",
-  ratio: 0.12,
-  error: 0.005,
+  src: "ducati_panigale.glb",
+  out: "ducati-panigale.glb",
+  ratio: 0.14,
+  error: 0.003,
   texSize: 512,
   merge: true,
-  edit: (doc) =>
-    dropMaterials(doc, [
-      "badge", "badge_caliper", "emblem", "rear_rim_logo", "f12_arrow", "EXT_PLATE", "EXT_door_key",
-      "F12_DIGITAL_LCD", "F12_DIGITAL_LCD3", "INT_Decals_NM", "INT_Display_Luminosi", "INT_Display_RADIO",
-      "INT_digital_gauge", "INT_digital_gauge.001", "INT_gauge_emissive_alpha", "INT_gauge_needle",
-      "INT_gauge_needle.001", "INT_gauge_needle.002", "INT_speakers", "INT_belts", "INT_leather_stitching",
-      "gauge_alpha", "gauge_emissive", "ledsiplayicon", "braid_pipe", "wire", "water_cooler",
-    ]),
+  edit: (doc) => {
+    dropAttributes(doc, /^(TEXCOORD_[1-9]|TANGENT|COLOR)/);
+    colourMapsOnly(doc);
+  },
 });
-
-await build({ src: "boxing_gloves.glb", out: "boxing-glove.glb", ratio: 1, texSize: 1024 });
-await build({ src: "ducati_panigale.glb", out: "ducati-panigale.glb", ratio: 0.22, error: 0.0015, texSize: 1024 });
 await build({ src: "brake.glb", out: "brake.glb", ratio: 1, texSize: 512 });

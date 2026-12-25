@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Space+Grotesk:wght@300..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap");
 @import "tailwindcss";
 
 /* `dark:` / `light:` follow the resolved theme on <html data-theme>. */
@@ -17,6 +17,7 @@
  *
  *  canvas   page background            surface  cards / panels
  *  raised   chips, inputs, insets      ink      text + hairlines (use /alpha)
+ *  muted    secondary text: solid, always at least 4.5:1
  *  accent   brand gold (text & fills)  accent-soft  secondary gold text
  *
  * Contrast (WCAG): ink/canvas ≥ 15:1 in both themes; accent/canvas 9.3:1
@@ -27,6 +28,7 @@
     --color-surface: #241e19;
     --color-raised: #2f2822;
     --color-ink: #f4ede3;
+    --color-muted: #b9ad9d;
     --color-accent: #dcb077;
     --color-accent-soft: #ecdcc0;
     --color-light-accent: #ecdcc0;
@@ -34,7 +36,6 @@
 
     --font-display: "Bricolage Grotesque", sans-serif;
     --font-body: "Plus Jakarta Sans", sans-serif;
-    --font-tech: "Space Grotesk", sans-serif;
 
     --radius-apple: 32px;
     --gap-apple: 24px;
@@ -49,6 +50,11 @@
     --accent-soft-rgb: 236 220 192;
     --shadow-rgb: 0 0 0;
     --card-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.7);
+    /* Two states of a thing you can press: resting on the page, pushed in. */
+    --shadow-rest:
+        inset 0 1px 0 rgb(255 255 255 / 0.07), 0 1px 2px rgb(0 0 0 / 0.4),
+        0 10px 22px -12px rgb(0 0 0 / 0.6);
+    --shadow-press: inset 0 2px 5px rgb(0 0 0 / 0.45);
     color-scheme: dark;
 }
 
@@ -59,6 +65,7 @@
     --color-surface: #f0eadf;
     --color-raised: #ddd3c3;
     --color-ink: #2b2219;
+    --color-muted: #62574a;
     --color-accent: #7d5118;
     --color-accent-soft: #5a3d1e;
     --color-light-accent: #a8773a;
@@ -71,6 +78,10 @@
     --accent-soft-rgb: 90 61 30;
     --shadow-rgb: 74 52 28;
     --card-shadow: 0 22px 50px -30px rgb(74 52 28 / 0.32);
+    --shadow-rest:
+        inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1px 2px rgb(74 52 28 / 0.18),
+        0 10px 22px -12px rgb(74 52 28 / 0.4);
+    --shadow-press: inset 0 2px 5px rgb(74 52 28 / 0.3);
     color-scheme: light;
 }
 
@@ -209,56 +220,70 @@ h3,
     font-family: var(--font-display);
 }
 
-.font-tech {
-    font-family: var(--font-tech);
+/* Anything you press: lifts a hair on hover, sinks when pushed. */
+.press {
+    box-shadow: var(--shadow-rest);
+    transition:
+        transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 160ms ease,
+        background-color 160ms ease,
+        color 160ms ease;
+}
+@media (hover: hover) {
+    .press:hover {
+        transform: translateY(-1px);
+    }
+}
+.press:active {
+    transform: translateY(1px);
+    box-shadow: var(--shadow-press);
+    transition-duration: 60ms;
 }
 
-.glass-card {
-    background: rgb(var(--ink-rgb) / 0.03);
-    backdrop-filter: blur(25px);
-    -webkit-backdrop-filter: blur(25px);
-    border: 1px solid rgb(var(--ink-rgb) / 0.08);
+/* Shared/Panel.tsx: a native <dialog> that rises from the thing you pressed. */
+html {
+    scrollbar-gutter: stable;
 }
-
-.text-massive {
-    font-family: var(--font-display);
-    font-size: clamp(4rem, 15vw, 150px);
-    line-height: 0.8;
-    letter-spacing: -0.06em;
-    font-weight: 800;
+html:has(dialog[open]) {
+    overflow: hidden;
 }
-
-/* Scrollytelling Helpers */
-.sticky-container {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.panel {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    transition:
+        opacity 220ms ease,
+        transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        display 260ms allow-discrete,
+        overlay 260ms allow-discrete;
 }
-
-.scroll-section {
-    height: 120vh;
-    position: relative;
+.panel::backdrop {
+    background: rgb(var(--canvas-rgb) / 0);
+    transition:
+        background-color 260ms ease,
+        display 260ms allow-discrete,
+        overlay 260ms allow-discrete;
 }
-
-/* Custom cursor only when MouseTracker is active (fine pointer, motion allowed). */
-.has-custom-cursor,
-.has-custom-cursor * {
-    cursor: none !important;
+.panel[open] {
+    opacity: 1;
+    transform: none;
 }
-
-.has-custom-cursor input,
-.has-custom-cursor textarea {
-    cursor: text !important;
+.panel[open]::backdrop {
+    background: rgb(var(--canvas-rgb) / 0.82);
+}
+@starting-style {
+    .panel[open] {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+    }
+    .panel[open]::backdrop {
+        background: rgb(var(--canvas-rgb) / 0);
+    }
 }
 
 /* Visible keyboard focus everywhere — the accent ring matches the palette. */
 :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
-    border-radius: 6px;
 }
 
 :focus:not(:focus-visible) {
@@ -283,182 +308,6 @@ h3,
 .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
-}
-
-.glistening-glass {
-    background: rgb(var(--surface-rgb) / 0.55);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-    position: relative;
-    overflow: hidden; /* keep the hover sweep (::after) inside the card */
-    isolation: isolate;
-    border: 1px solid rgb(var(--ink-rgb) / 0.1);
-    box-shadow:
-        0 4px 24px -1px rgb(var(--shadow-rgb) / 0.18),
-        inset 0 0 20px 0 rgb(var(--ink-rgb) / 0.02);
-}
-@keyframes border-glisten {
-    0% {
-        background-position: 0% 50%;
-    }
-    100% {
-        background-position: 200% 50%;
-    }
-}
-
-.glistening-glass::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.5px; /* Increased border thickness for more intensity */
-    background: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0.1) 0%,
-        rgba(255, 255, 255, 0.6) 25%,
-        rgba(255, 255, 255, 0.9) 50%,
-        rgba(255, 255, 255, 0.6) 75%,
-        rgba(255, 255, 255, 0.1) 100%
-    );
-    background-size: 200% 100%;
-    -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-    mask-composite: exclude;
-    -webkit-mask-composite: xor;
-    pointer-events: none;
-    z-index: 1;
-    animation: border-glisten 3s linear infinite; /* Faster animation */
-    animation-play-state: running;
-    opacity: 0.3; /* Subtle base state */
-    transition: opacity 0.3s ease;
-}
-
-/*.glistening-glass:hover::before {
-    opacity: 1;
-}*/
-
-@keyframes top-edge-sweep {
-    0% {
-        transform: translateX(-150%);
-    }
-    100% {
-        transform: translateX(250%);
-    }
-}
-
-.glistening-glass::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-        to right,
-        transparent,
-        rgba(255, 255, 255, 0.1),
-        rgba(255, 255, 255, 0.3),
-        rgba(255, 255, 255, 0.1),
-        transparent
-    );
-    transform: skewX(-20deg) translateX(-150%);
-    pointer-events: none;
-    z-index: 2;
-    transition: none; /* Reset instantly when not hovered */
-}
-
-.glistening-glass:hover::after {
-    transform: skewX(-20deg) translateX(250%);
-    transition: transform 0.8s ease-in-out; /* Only animate on hover */
-}
-
-.glistening-glass-top-edge {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 50%;
-    height: 1px;
-    background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255, 255, 255, 0.8),
-        transparent
-    );
-    z-index: 3;
-    filter: blur(0.5px);
-    transform: translateX(-150%);
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
-
-.glistening-glass:hover .glistening-glass-top-edge {
-    opacity: 1;
-    animation: top-edge-sweep 3s ease-in-out infinite;
-}
-
-/* While a bento page owns the screen, the site nav steps aside. The nav's
-   transform belongs to framer-motion, so move it with `translate` instead. */
-html[data-bento-open] nav.fixed {
-  translate: 0 -140%;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Project covers — slow, ambient motion on drawn diagrams. */
-@keyframes cover-flow {
-  to {
-    stroke-dashoffset: -90;
-  }
-}
-@keyframes cover-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.cover-flow {
-  animation: cover-flow 6s linear infinite;
-}
-.cover-spin {
-  animation: cover-spin 30s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .cover-flow,
-  .cover-spin {
-    animation: none;
-  }
-}
-
-/* Hero scroll cue: a gold tick that drops down its track. */
-@keyframes hero-scroll-dot {
-  0% {
-    transform: translateY(-100%);
-  }
-  70%,
-  100% {
-    transform: translateY(280%);
-  }
-}
-.hero-scroll-dot {
-  animation: hero-scroll-dot 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-scroll-dot {
-    animation: none;
-  }
-}
-
-/* Light theme: the white glass shimmer disappears on paper, so it turns gold. */
-[data-theme="light"] .glistening-glass::before {
-    background: linear-gradient(
-        90deg,
-        rgb(var(--accent-rgb) / 0.1) 0%,
-        rgb(var(--accent-rgb) / 0.5) 25%,
-        rgb(var(--accent-rgb) / 0.8) 50%,
-        rgb(var(--accent-rgb) / 0.5) 75%,
-        rgb(var(--accent-rgb) / 0.1) 100%
-    );
-    background-size: 200% 100%;
 }
 
 /* 3D stage: a soft floor glow under every model. */

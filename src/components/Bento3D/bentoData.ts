@@ -1,13 +1,7 @@
 /**
- * Single source of truth for the bento showcase.
- *
- * The showcase is one long scroll track: a short intro where the box opens,
- * then one full-screen "page" per compartment, then an outro. The same
- * constants drive the DOM timeline (BentoShowcase) and the 3D camera
- * (BentoBoxScene), so the two never drift apart.
+ * Single source of truth for the bento box: the 3D pieces, the links under
+ * the box and the panels they open all read from here.
  */
-
-export type BentoTheme = "glass" | "photo" | "accent" | "dark";
 
 export interface BentoPoint {
   title: string;
@@ -35,19 +29,20 @@ export interface BentoCell {
   row: number;
   colSpan: number;
   rowSpan: number;
-  theme: BentoTheme;
-  /** The cover is the page headline, which flies to its place on open. */
-  coverTitle?: boolean;
+  /** The ceramic's colour, and the ink stamped into it (4.5:1 or better). */
+  glaze: string;
+  ink: string;
+  /** The title as stamped on the piece, line by line. */
+  stamp: string[];
   eyebrow: string;
   title: string;
-  body: string;
   page: BentoPage;
 }
 
 export const GRID_COLS = 4;
 export const GRID_ROWS = 3;
 
-/** Order matters: it is both the box reveal order and the page order. */
+/** Order matters: it is the reading order of the panels. */
 export const bentoCells: BentoCell[] = [
   {
     id: "synergy",
@@ -55,11 +50,11 @@ export const bentoCells: BentoCell[] = [
     row: 0,
     colSpan: 2,
     rowSpan: 2,
-    theme: "glass",
-    coverTitle: true,
+    glaze: "#e4d9c6",
+    ink: "#2b2219",
+    stamp: ["Like rice and stew —", "inseparable", "by nature."],
     eyebrow: "Philosophy",
     title: "Like rice and stew — inseparable by nature.",
-    body: "Design and engineering aren't different phases; they are the same soul in different forms.",
     page: {
       lead: "Design and engineering aren't different phases. They are the same soul in different forms — drawn and built in the same pass, so nothing is lost in translation.",
       points: [
@@ -85,11 +80,11 @@ export const bentoCells: BentoCell[] = [
     row: 0,
     colSpan: 1,
     rowSpan: 2,
-    theme: "photo",
-    coverTitle: true,
+    glaze: "#4d3b2e",
+    ink: "#f4ede3",
+    stamp: ["Aaron", "Ezeala."],
     eyebrow: "The Architect",
     title: "Aaron Ezeala.",
-    body: "Building high-fidelity interfaces and the robust systems underneath them.",
     page: {
       lead: "Full-stack engineer working where interface fidelity meets system durability. I build the product surface and the machinery that keeps it honest.",
       points: [
@@ -119,11 +114,11 @@ export const bentoCells: BentoCell[] = [
     row: 0,
     colSpan: 1,
     rowSpan: 1,
-    theme: "glass",
-    coverTitle: true,
+    glaze: "#c9b391",
+    ink: "#2b2219",
+    stamp: ["Years in", "the craft."],
     eyebrow: "Experience",
     title: "Years in the craft.",
-    body: "Shipping production software across product teams and studios.",
     page: {
       lead: "Shipping production software across product teams and studios — the kind of work where the deadline is real and the users are not hypothetical.",
       points: [
@@ -152,11 +147,11 @@ export const bentoCells: BentoCell[] = [
     row: 1,
     colSpan: 1,
     rowSpan: 1,
-    theme: "accent",
-    coverTitle: true,
+    glaze: "#d0a05c",
+    ink: "#2b2219",
+    stamp: ["Bleeding", "edge."],
     eyebrow: "Tech",
     title: "Bleeding edge.",
-    body: "Modern stacks, chosen deliberately — never for novelty alone.",
     page: {
       lead: "Modern stacks, chosen deliberately — never for novelty alone. The right tool is the one that still makes sense in the second year.",
       points: [
@@ -182,11 +177,11 @@ export const bentoCells: BentoCell[] = [
     row: 2,
     colSpan: 2,
     rowSpan: 1,
-    theme: "dark",
-    coverTitle: true,
+    glaze: "#8e2f22",
+    ink: "#f7ebdc",
+    stamp: ["Precision", "enthusiast."],
     eyebrow: "Speed",
     title: "Precision enthusiast.",
-    body: "Performance is a feature. Every millisecond is accounted for.",
     page: {
       quote: "Speed isn't just a metric; it's a discipline.",
       lead: "Performance is a feature. Every millisecond is accounted for — in the bundle, in the query, and in the frame.",
@@ -216,11 +211,11 @@ export const bentoCells: BentoCell[] = [
     row: 2,
     colSpan: 2,
     rowSpan: 1,
-    theme: "glass",
-    coverTitle: true,
+    glaze: "#3a2c22",
+    ink: "#f4ede3",
+    stamp: ["Curated", "Engineering."],
     eyebrow: "Work",
     title: "Curated Engineering.",
-    body: "Case studies from platforms built end to end.",
     page: {
       lead: "Case studies from platforms built end to end — the brief, the constraints, and the decisions that survived contact with production.",
       points: [
@@ -241,24 +236,3 @@ export const bentoCells: BentoCell[] = [
     },
   },
 ];
-
-/* ------------------------------------------------------------------ */
-/* Scroll choreography                                                 */
-/* ------------------------------------------------------------------ */
-
-/* Scroll choreography lives in ./choreography.ts (pixel-based track). */
-
-/** Intro beats, normalised to the intro segment. */
-export const INTRO = {
-  bandOff: [0.04, 0.2],
-  lidOpen: [0.16, 0.5],
-  revealStart: 0.52,
-  revealStep: 0.072,
-  lift: [0.68, 0.96],
-} as const;
-
-/** Rise window for compartment `index` during the intro. */
-export function revealWindow(index: number): [number, number] {
-  const start = INTRO.revealStart + index * INTRO.revealStep;
-  return [start, start + 0.08];
-}

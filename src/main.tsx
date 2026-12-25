@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "./styles/index.css";
 import App from "./App";
-import { CursorProvider } from "./contexts/CursorContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 
 const rootElement = document.getElementById("root");
@@ -13,9 +12,7 @@ createRoot(rootElement).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
-        <CursorProvider>
-          <App />
-        </CursorProvider>
+        <App />
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>,

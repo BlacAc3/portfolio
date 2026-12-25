@@ -1,15 +1,15 @@
 import { useState, useEffect, type MouseEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { preloadJourney } from "../Journey/loading";
+import { preloadShelf } from "../Shelf/loading";
 import { jumpTo } from "../../lib/jump";
 import { RiMenu4Line, RiCloseLine } from "react-icons/ri";
 import ThemeToggle from "./ThemeToggle";
 
 /** Hovering or focusing About starts loading the 3D drive's models. */
 const aboutIntent = {
-  onPointerEnter: () => void preloadJourney(),
-  onFocus: () => void preloadJourney(),
+  onPointerEnter: () => void preloadShelf(),
+  onFocus: () => void preloadShelf(),
 };
 
 const navLinks = [
@@ -51,6 +51,7 @@ const Navbar = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       if (isTypingTarget(document.activeElement)) return;
+      if (document.querySelector("dialog[open]")) return;
       if (e.key !== "h" && e.key !== "l") return;
 
       const currentIndex = navLinks.findIndex(
@@ -68,8 +69,7 @@ const Navbar = () => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [location.pathname, navigate]);
 
-  // Already home? Cut straight back to the top (blur veil) instead of
-  // scrolling back through the whole bento story.
+  // Already home? Go back to the top instead of reloading the route.
   const homeJump = (href: string) => (e: MouseEvent<HTMLAnchorElement>) => {
     if (href !== "/" || location.pathname !== "/") return;
     e.preventDefault();
@@ -111,25 +111,11 @@ const Navbar = () => {
         aria-label="Primary"
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        className={`fixed top-0 w-full z-50 transition-all duration-500 px-4 md:px-6 compact:py-3 short:py-2 ${
-          isScrolled ? "py-3" : "py-6"
+        className={`fixed top-0 z-50 w-full border-b px-5 transition-[padding,background-color,border-color] duration-300 md:px-6 short:py-1.5 ${
+          isScrolled ? "border-ink/10 bg-canvas py-2.5" : "border-transparent py-5"
         }`}
       >
-        {/* Fade behind the floating pill so scrolled content never collides
-            with the nav in the gap above it. */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-[150%] bg-gradient-to-b from-canvas via-canvas/75 to-transparent transition-opacity duration-500 ${
-            isScrolled ? "opacity-100" : "opacity-0"
-          }`}
-        />
-        <div
-          className={`max-w-7xl mx-auto rounded-full transition-all duration-500 flex items-center justify-between px-6 md:px-8 py-3 border ${
-            isScrolled
-              ? "bg-canvas/60 backdrop-blur-xl border-ink/10"
-              : "bg-transparent border-transparent"
-          }`}
-        >
+        <div className="mx-auto flex max-w-7xl items-center justify-between md:px-2">
           <Link
             to="/"
             aria-label="Blacac3 — home"
@@ -151,10 +137,10 @@ const Navbar = () => {
                       aria-current={active ? "page" : undefined}
                       onClick={homeJump(link.href)}
                       {...(link.href === "/about" ? aboutIntent : {})}
-                      className={`text-[11px] lg:text-xs uppercase tracking-[0.2em] font-bold transition-colors relative group py-2 ${
+                      className={`relative group py-2 text-[15px] font-semibold transition-colors ${
                         active
                           ? "text-accent"
-                          : "text-ink/70 hover:text-ink"
+                          : "text-muted hover:text-ink"
                       }`}
                     >
                       {link.name}
@@ -174,9 +160,9 @@ const Navbar = () => {
 
             <Link
               to="/contact"
-              className="px-6 py-2.5 bg-ink text-canvas rounded-full text-xs uppercase tracking-widest font-black hover:bg-accent transition-colors"
+              className="press inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-[15px] font-bold text-canvas"
             >
-              Hire Me
+              Hire me
             </Link>
           </div>
 
@@ -236,21 +222,21 @@ const Navbar = () => {
               <li>
                 <Link
                   to="/contact"
-                  className="mt-6 inline-block px-10 py-4 bg-ink text-canvas rounded-full text-sm uppercase tracking-widest font-black"
+                  className="press mt-6 inline-flex min-h-14 items-center rounded-full bg-ink px-10 text-base font-bold text-canvas"
                 >
-                  Hire Me
+                  Hire me
                 </Link>
               </li>
             </ul>
 
             <div
               aria-hidden="true"
-              className="absolute bottom-12 left-0 w-full px-8 flex justify-between items-end text-ink/40"
+              className="absolute bottom-12 left-0 w-full px-8 flex justify-between items-end text-muted"
             >
-              <p className="text-[11px] font-black uppercase tracking-[0.5em]">
+              <p className="text-sm font-semibold">
                 Blacac3 Portfolio
               </p>
-              <p className="text-[11px] font-black uppercase tracking-[0.5em]">
+              <p className="text-sm font-semibold">
                 {new Date().getFullYear()}
               </p>
             </div>
