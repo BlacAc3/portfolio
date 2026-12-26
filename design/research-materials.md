@@ -145,6 +145,13 @@ Native scroll-driven CSS, which runs off the main thread ([InfoQ](https://infoq.
 - The brief asks for sheets that come **in from the side**, so ours do that, keeping the tilt, the settling and the visible edges.
 - Its art, wording, seal characters and petals are not used in either theme.
 
+## About page: a pit board, not a number
+
+- The page used to count chapters 1 to 8 as gears. "8" above "Boxing" read as a score, so the numbers went. **[chosen]**
+- A pit board [gives a driver a whole message in one glance](https://jalopnik.com/2039883/why-f1-still-uses-pit-boards), often [one or two words, under the driver's name](https://f1chronicle.com/what-are-the-pit-boards-in-formula-1/). **[source]** Ours says the chapter's name, then details from it.
+- Boards are tubular aluminium with slots for loose letters, [often in bright yellow or green](https://www.tegiwa.com/collections/bg-racing/products/bg-racing-large-silver-pit-board-kit-and-bag). **[source]** Row and letter sizes were not found, so ours are **[chosen]**: nine slots, which fits the longest word.
+- The lights along the top fill once over the whole story.
+
 ## Light mode: the garden
 
 **[source]** is published; **[chosen]** is our own decision.

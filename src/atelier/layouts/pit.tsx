@@ -6,7 +6,7 @@ import Cards from "../Cards";
 import { ART, FAQ, PROJECTS, SECTOR, STATS, TOOLS } from "../content";
 import Course from "../Course";
 import Dial from "../Dial";
-import Gears from "../Gears";
+import PitBoard from "../PitBoard";
 import Lane from "../Lane";
 import Mark from "../Mark";
 import Stack from "../Stack";
@@ -242,7 +242,7 @@ export const About = () => {
             <img src={me} alt="Aaron Ezeala, standing in front of a red car" />
           </figure>
         </div>
-        <Gears />
+        <PitBoard />
       </section>
     </Page>
   );

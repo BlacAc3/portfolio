@@ -627,31 +627,34 @@ details p { max-width: 56ch; padding: 0 0 1.9rem 3.35rem; color: var(--mute); }
 .spec div { display: flex; flex-direction: column-reverse; }
 .spec dd { font: 600 2.5rem/1.1 var(--data); }
 .spec dt { font-size: 0.9375rem; color: var(--mute); }
-.gears { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 4rem; margin-top: var(--pad); }
-.gears { --window: clamp(14rem, 27vw, 24rem); --half: calc(var(--window) / 2 + 2.8rem); }
-/* Centred on screen, and level with the first and last chapters at either end. */
-.gear { position: sticky; top: calc(50vh - var(--half) + 1rem); align-self: start; width: min(100%, 21rem); margin: max(0px, calc(36vh - var(--half))) 0; }
-.gear-lights { display: flex; gap: 0.5rem; margin-bottom: 1.4rem; }
-.gear-lights i { flex: 1; max-width: 1.05rem; aspect-ratio: 1; border-radius: 50%; background: var(--line); transition: background-color 0.12s, box-shadow 0.25s; }
-.gear-lights .is-lit { background: var(--ink); }
-.gear-lights .is-lit:nth-child(n + 6) { background: var(--detail); }
-.gear-lights .is-lit:nth-child(n + 11) { background: var(--red); }
-[data-theme="pitlane"] .gear-lights .is-lit { box-shadow: 0 0 14px rgb(240 190 140 / 0.35); }
-/* The gears are one strip behind a window, as on a counter wheel. */
-.gear-window { height: var(--window); overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 9% 91%, transparent); mask: linear-gradient(transparent, #000 9% 91%, transparent); }
-.gear-strip { transition: transform 0.62s cubic-bezier(0.3, 1.32, 0.5, 1); }
-.gear-strip b { display: grid; align-items: center; height: var(--window); font: var(--display-weight) clamp(15rem, 29vw, 26rem)/1 var(--display); font-stretch: var(--display-stretch); font-variant-numeric: lining-nums; letter-spacing: -0.05em; }
-.gear > p { margin-top: 1.2rem; color: var(--detail); font-weight: 500; animation: gear-name 0.5s var(--settle); }
-@keyframes gear-name { from { opacity: 0; transform: translateY(0.8rem); } }
-.chapters li { display: flex; flex-direction: column; justify-content: center; min-height: 72vh; padding: 3rem 0; }
-.chapter-stop { display: none; color: var(--detail); font-weight: 500; }
+.story { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 4rem; margin-top: var(--pad); }
+/* A pit board: anodised tube, carbon back, letters on panels that slide into slots. Centred on
+   screen, and level with the first and last chapters at either end. */
+.pitboard { --tall: clamp(25rem, 35vw, 31rem); position: sticky; top: calc(50vh - var(--tall) / 2 + 1.5rem); align-self: start; width: 100%; max-width: 27rem; height: var(--tall); margin: max(0px, calc(36vh - var(--tall) / 2)) 0; }
+.pitboard-frame { position: relative; height: 100%; padding: 0.85rem; border-radius: 1.5rem; background: linear-gradient(100deg, #f1efea, #a9a59d 9%, #6e6a63 22%, #c9c5bc 46%, #7c7871 70%, #d9d6cf 90%, #87837b); box-shadow: 0 2rem 3.5rem rgb(0 0 0 / 0.6), inset 0 1px 1px rgb(255 255 255 / 0.7), inset 0 -2px 3px rgb(0 0 0 / 0.5); }
+.pitboard-back { position: relative; display: flex; flex-direction: column; gap: 0.9rem; height: 100%; padding: 1.1rem; border-radius: 0.8rem; overflow: hidden; background: #131210; box-shadow: 0 0 0 1px #2b2825, inset 0 4px 14px rgb(0 0 0 / 0.8); }
+.pitboard-back > :not(.surface) { position: relative; }
+.pitboard-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.pitboard-top > span { font: var(--display-weight) 1.15rem/1 var(--display); font-stretch: var(--display-stretch); text-transform: uppercase; color: #f4efe6; }
+.pitboard-lights { display: flex; gap: 0.3rem; }
+.pitboard-lights i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #3a3631; transition: background-color 0.2s, box-shadow 0.3s; }
+.pitboard-lights .is-lit { background: var(--detail); box-shadow: 0 0 8px rgb(240 170 110 / 0.5); }
+.pitboard-rows { flex: none; display: grid; grid-auto-rows: clamp(5.4rem, 7.6vw, 6.8rem); gap: 0.5rem; container-type: inline-size; }
+.pitboard-row { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; padding: 4px; border-radius: 4px; background: #050504; box-shadow: inset 0 2px 5px #000, 0 1px 0 rgb(255 255 255 / 0.12); overflow: hidden; }
+.pitboard-row b { display: grid; place-items: center; border-radius: 2px; background: linear-gradient(#24221f, #191715 48%, #100f0e 50%, #1b1917); color: #e4ff3c; font: 800 17.5cqw/1 var(--display); font-stretch: 62%; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 -1px 0 #000; animation: panel-in 0.42s calc(var(--i) * 28ms) cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+@keyframes panel-in { from { transform: translateX(120%); opacity: 0; } }
+.pitboard-notes { flex: 1; display: grid; grid-auto-rows: 1fr; gap: 0.45rem; min-height: 0; }
+.pitboard-notes li { display: flex; align-items: center; padding: 0 0.95rem; border-radius: 4px; background: linear-gradient(#211f1c, #171513); color: #ece5d8; font: 700 clamp(1rem, 1.6vw, 1.4rem)/1.2 var(--display); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 2px 5px rgb(0 0 0 / 0.7); animation: panel-in 0.45s calc(160ms + var(--i) * 70ms) cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+@media (prefers-reduced-motion: reduce) { .pitboard :is(b, li) { animation: none; } }
+.chapters li { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 72vh; padding: 3rem 0; }
+.chapter-stop { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); color: var(--detail); font-weight: 500; }
 .chapters h2 { font-size: clamp(1.7rem, 3.5vw, 3.1rem); line-height: 1.04; }
 .words { max-width: 34ch; margin-top: 1.5rem; font-size: clamp(1.1875rem, 1.75vw, 1.5625rem); line-height: 1.5; }
 @media (max-width: 860px) {
   .about { padding-top: 7rem; }
-  .about-grid, .gears { grid-template-columns: 1fr; }
-  .gear { display: none; }
-  .chapter-stop { display: block; margin-bottom: 0.7rem; }
+  .about-grid, .story { grid-template-columns: 1fr; }
+  .pitboard { display: none; }
+  .chapter-stop { position: static; width: auto; height: auto; clip-path: none; margin-bottom: 0.7rem; }
   .chapters li { min-height: 0; padding: 2.75rem 0; border-top: 1px solid var(--line); }
 }
 

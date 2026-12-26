@@ -156,9 +156,19 @@
 }
 
 /* One column, set off to the right, with room around it. */
-.g-offset { display: grid; }
-.g-offset > * { width: 100%; max-width: 41rem; margin-left: 41.666%; justify-self: start; }
+.g-offset { position: relative; display: grid; }
+.g-offset > :not(.g-aside) { width: 58.333%; max-width: 41rem; margin-left: 41.666%; justify-self: start; }
 .g-offset > :is(.title, h2) { max-width: 58.333%; }
+/* Something to rest the eye on, in the space beside the words. */
+.g-aside { position: absolute; left: 0; top: 0; width: 31%; }
+.g-hanging { bottom: 0; display: flex; flex-direction: column; min-height: 34rem; padding-top: 3.4rem; }
+.g-hanging svg { position: absolute; top: 0.3rem; left: 0; width: 100%; height: 3.2rem; fill: none; stroke: #5b4a35; stroke-width: 1.6; }
+.g-pin { position: absolute; top: 0; left: 50%; width: 0.7rem; height: 0.7rem; margin-left: -0.35rem; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #f3dba4, #b68a43 55%, #6d4d1e); box-shadow: 1px 3px 4px rgb(40 48 30 / 0.4); }
+.g-rail { position: relative; z-index: 1; flex: none; height: 1.15rem; margin: 0 -0.7rem; border-radius: 3px; overflow: hidden; background: #dcbf95; box-shadow: 0 5px 9px rgb(40 48 30 / 0.28); }
+.g-hide { position: relative; flex: 1; margin: -2px 0; background: #b9804f; box-shadow: var(--lift); }
+.g-tray { aspect-ratio: 4 / 5; padding: 1.1rem; background: #dcbf95; box-shadow: var(--lift); }
+.g-sand { position: relative; height: 100%; background: #b9b8aa; box-shadow: 0 0 0 1px rgb(60 36 14 / 0.4); }
+.g-sand::after { content: ""; position: absolute; inset: 0; box-shadow: inset 5px 8px 12px rgb(40 34 18 / 0.42), inset -1px -1px 3px rgb(40 34 18 / 0.25); }
 .g-art { padding: 0 0 var(--pad); }
 .g-art ul { margin-top: 3.5rem; }
 .g-art li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.5rem 1.5rem; align-items: baseline; padding: 1.6rem 0; border-top: 1px solid var(--line); }
@@ -170,8 +180,12 @@
 [data-theme="garden"] summary { grid-template-columns: minmax(0, 1fr) 1.2rem; min-height: 5.25rem; font: 400 1.5rem/1.3 var(--display); }
 [data-theme="garden"] details p { padding-left: 0; }
 @media (max-width: 860px) {
-  .g-shelf-head, .g-offset > * { margin-left: 0; }
-  .g-offset > :is(.title, h2), .g-offset > * { max-width: none; }
+  .g-shelf-head, .g-offset > :not(.g-aside) { margin-left: 0; }
+  .g-offset > :is(.title, h2), .g-offset > :not(.g-aside) { max-width: none; }
+  .g-offset > :not(.g-aside, .btn) { width: 100%; }
+  .g-aside { position: relative; width: 100%; margin-bottom: 3rem; }
+  .g-hanging { width: calc(100% - 1.4rem); height: 21rem; min-height: 0; margin-inline: 0.7rem; }
+  .g-tray { aspect-ratio: 3 / 2; }
   .g-art li { grid-template-columns: 1fr; }
 }
 

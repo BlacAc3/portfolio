@@ -13,6 +13,7 @@ import "../garden/garden.css";
 import Mark from "../Mark";
 import { useStyle } from "../style";
 import Surface from "../Surface";
+import { bamboo } from "../garden/bamboo";
 import Handle from "../three/Handle";
 import { Foot, Title, TurningWord, useTitle, Words } from "./shared";
 
@@ -72,9 +73,28 @@ const Shelf = () => {
   );
 };
 
+/** Pressed leather, hung from a rail like a picture. */
+const PRESSED: SurfaceLook = { kind: "hide", scale: 2, engrave: 1, decal: bamboo };
+const RAKED: SurfaceLook = { kind: "sand", scale: 2, object: (w, h) => [w * 0.56, h * 0.46, Math.min(w, h) * 0.62] };
+
 const Art = () => (
   <section className="g-art" data-part="art">
     <div className="wrap g-offset">
+      <div className="g-aside g-hanging" aria-hidden="true">
+        <svg viewBox="0 0 100 20" preserveAspectRatio="none">
+          <path d="M8 20 50 1 92 20" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <i className="g-pin" />
+        <div className="g-rail">
+          <Surface look={SHELF} />
+        </div>
+        <div className="g-hide">
+          <Surface look={PRESSED} />
+        </div>
+        <div className="g-rail">
+          <Surface look={SHELF} />
+        </div>
+      </div>
       <Title parts={ART.title} />
       <p className="body">{ART.body}</p>
       <ul>
@@ -97,6 +117,12 @@ const Questions = () => {
   return (
     <section className="g-faq" data-part="faq">
       <div className="wrap g-offset">
+        <div className="g-aside g-tray" aria-hidden="true">
+          <Surface look={FRAME} />
+          <div className="g-sand">
+            <Surface look={RAKED} />
+          </div>
+        </div>
         <Title parts={content.faq} />
         <div className="g-questions">
           {FAQ.map((f, i) => (
