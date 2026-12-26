@@ -309,8 +309,3 @@ html:has(dialog[open]) {
     -ms-overflow-style: none;
     scrollbar-width: none;
 }
-
-/* 3D stage: a soft floor glow under every model. */
-.stage-glow {
-    background: radial-gradient(50% 40% at 50% 62%, rgb(var(--accent-rgb) / 0.22), transparent 70%);
-}

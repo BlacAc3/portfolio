@@ -1,58 +1,44 @@
 /**
- * Single source of truth for the bento box: the 3D pieces, the links under
- * the box and the panels they open all read from here.
+ * Single source of truth for the six pieces: the list on Home and the panels
+ * it opens both read from here.
  */
 
-export interface BentoPoint {
+export interface PiecePoint {
   title: string;
   body: string;
 }
 
-export interface BentoStat {
+export interface PieceStat {
   value: string;
   label: string;
 }
 
-export interface BentoPage {
+export interface PiecePage {
   /** Opening paragraph, set large. */
   lead: string;
-  points: BentoPoint[];
-  stats?: BentoStat[];
+  points: PiecePoint[];
+  stats?: PieceStat[];
   quote?: string;
   toolkit?: string[];
   cta?: { label: string; to: string };
 }
 
-export interface BentoCell {
+export interface Piece {
   id: string;
-  col: number;
-  row: number;
-  colSpan: number;
-  rowSpan: number;
-  /** The ceramic's colour, and the ink stamped into it (4.5:1 or better). */
-  glaze: string;
+  /** Its colour, and the text colour on it (4.5:1 or better). */
+  color: string;
   ink: string;
-  /** The title as stamped on the piece, line by line. */
-  stamp: string[];
   eyebrow: string;
   title: string;
-  page: BentoPage;
+  page: PiecePage;
 }
 
-export const GRID_COLS = 4;
-export const GRID_ROWS = 3;
-
 /** Order matters: it is the reading order of the panels. */
-export const bentoCells: BentoCell[] = [
+export const pieces: Piece[] = [
   {
     id: "synergy",
-    col: 0,
-    row: 0,
-    colSpan: 2,
-    rowSpan: 2,
-    glaze: "#e4d9c6",
+    color: "#e4d9c6",
     ink: "#2b2219",
-    stamp: ["Like rice and stew —", "inseparable", "by nature."],
     eyebrow: "Philosophy",
     title: "Like rice and stew — inseparable by nature.",
     page: {
@@ -76,13 +62,8 @@ export const bentoCells: BentoCell[] = [
   },
   {
     id: "aaron",
-    col: 2,
-    row: 0,
-    colSpan: 1,
-    rowSpan: 2,
-    glaze: "#4d3b2e",
+    color: "#4d3b2e",
     ink: "#f4ede3",
-    stamp: ["Aaron", "Ezeala."],
     eyebrow: "The Architect",
     title: "Aaron Ezeala.",
     page: {
@@ -110,13 +91,8 @@ export const bentoCells: BentoCell[] = [
   },
   {
     id: "experience",
-    col: 3,
-    row: 0,
-    colSpan: 1,
-    rowSpan: 1,
-    glaze: "#c9b391",
+    color: "#c9b391",
     ink: "#2b2219",
-    stamp: ["Years in", "the craft."],
     eyebrow: "Experience",
     title: "Years in the craft.",
     page: {
@@ -143,13 +119,8 @@ export const bentoCells: BentoCell[] = [
   },
   {
     id: "technology",
-    col: 3,
-    row: 1,
-    colSpan: 1,
-    rowSpan: 1,
-    glaze: "#d0a05c",
+    color: "#d0a05c",
     ink: "#2b2219",
-    stamp: ["Bleeding", "edge."],
     eyebrow: "Tech",
     title: "Bleeding edge.",
     page: {
@@ -173,13 +144,8 @@ export const bentoCells: BentoCell[] = [
   },
   {
     id: "speed",
-    col: 0,
-    row: 2,
-    colSpan: 2,
-    rowSpan: 1,
-    glaze: "#8e2f22",
+    color: "#8e2f22",
     ink: "#f7ebdc",
-    stamp: ["Precision", "enthusiast."],
     eyebrow: "Speed",
     title: "Precision enthusiast.",
     page: {
@@ -207,13 +173,8 @@ export const bentoCells: BentoCell[] = [
   },
   {
     id: "curated",
-    col: 2,
-    row: 2,
-    colSpan: 2,
-    rowSpan: 1,
-    glaze: "#3a2c22",
+    color: "#3a2c22",
     ink: "#f4ede3",
-    stamp: ["Curated", "Engineering."],
     eyebrow: "Work",
     title: "Curated Engineering.",
     page: {

@@ -10,7 +10,6 @@ import HomePage from "./pages/Home";
 const loadWork = () => import("./pages/Work");
 const loadAbout = () => import("./pages/About");
 const loadContact = () => import("./pages/Contact");
-const CreditsPage = lazy(() => import("./pages/Credits"));
 const WorkPage = lazy(loadWork);
 const AboutPage = lazy(loadAbout);
 const ContactPage = lazy(loadContact);
@@ -78,14 +77,6 @@ const App = () => {
               element={
                 <PageTransition>
                   <ContactPage />
-                </PageTransition>
-              }
-            />
-            <Route
-              path="/credits"
-              element={
-                <PageTransition>
-                  <CreditsPage />
                 </PageTransition>
               }
             />

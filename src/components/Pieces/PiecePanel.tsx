@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { HiArrowLeft, HiArrowRight, HiXMark } from "react-icons/hi2";
 import Panel from "../Shared/Panel";
-import BentoPageContent from "./BentoPageContent";
-import { bentoCells } from "./bentoData";
+import PieceContent from "./PieceContent";
+import { pieces } from "./pieces";
 
-interface BoxPanelProps {
+interface PiecePanelProps {
   active: number | null;
   onChange: (index: number | null) => void;
   experience?: string;
@@ -12,7 +12,7 @@ interface BoxPanelProps {
 }
 
 /** What's inside a piece. Previous and next make the six read as one story. */
-const BoxPanel = ({ active, onChange, experience, onExpandImage }: BoxPanelProps) => {
+const PiecePanel = ({ active, onChange, experience, onExpandImage }: PiecePanelProps) => {
   // Keep showing the last page while the panel closes.
   const [shown, setShown] = useState(0);
   if (active !== null && active !== shown) setShown(active);
@@ -21,8 +21,8 @@ const BoxPanel = ({ active, onChange, experience, onExpandImage }: BoxPanelProps
     scroller.current?.scrollTo(0, 0);
   }, [shown]);
 
-  const cell = bentoCells[shown];
-  const last = bentoCells.length - 1;
+  const cell = pieces[shown];
+  const last = pieces.length - 1;
   const go = (to: number) => {
     if (to >= 0 && to <= last) onChange(to);
   };
@@ -42,7 +42,7 @@ const BoxPanel = ({ active, onChange, experience, onExpandImage }: BoxPanelProps
     >
       <div className="flex h-full flex-col">
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <BentoPageContent
+          <PieceContent
             key={cell.id}
             cell={cell}
             experience={experience}
@@ -58,10 +58,10 @@ const BoxPanel = ({ active, onChange, experience, onExpandImage }: BoxPanelProps
             className={`${step} disabled:pointer-events-none disabled:opacity-35`}
           >
             <HiArrowLeft aria-hidden="true" className="h-4 w-4 shrink-0" />
-            <span className="max-sm:sr-only">{shown > 0 ? bentoCells[shown - 1].eyebrow : "Previous"}</span>
+            <span className="max-sm:sr-only">{shown > 0 ? pieces[shown - 1].eyebrow : "Previous"}</span>
           </button>
           <p aria-live="polite" className="text-sm text-muted">
-            {shown + 1} of {bentoCells.length}
+            {shown + 1} of {pieces.length}
           </p>
           <button
             type="button"
@@ -69,7 +69,7 @@ const BoxPanel = ({ active, onChange, experience, onExpandImage }: BoxPanelProps
             disabled={shown === last}
             className={`${step} disabled:pointer-events-none disabled:opacity-35`}
           >
-            <span className="max-sm:sr-only">{shown < last ? bentoCells[shown + 1].eyebrow : "Next"}</span>
+            <span className="max-sm:sr-only">{shown < last ? pieces[shown + 1].eyebrow : "Next"}</span>
             <HiArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
           </button>
         </div>
@@ -86,4 +86,4 @@ const BoxPanel = ({ active, onChange, experience, onExpandImage }: BoxPanelProps
   );
 };
 
-export default BoxPanel;
+export default PiecePanel;

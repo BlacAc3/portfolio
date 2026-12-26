@@ -2,14 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { HiArrowRight, HiXMark } from "react-icons/hi2";
 import me from "../assets/me.webp";
-import BentoBox from "../components/Bento3D/BentoBox";
-import BoxPanel from "../components/Bento3D/BoxPanel";
-import BoxLinks from "../components/Home/BoxLinks";
+import PiecePanel from "../components/Pieces/PiecePanel";
+import PieceList from "../components/Home/PieceList";
 import HeroSection from "../components/Home/HeroSection";
 import SelectedWork from "../components/Home/SelectedWork";
 import Panel from "../components/Shared/Panel";
 import { useHoliday } from "../holidays/useHoliday";
-import { hasWebGL } from "../hooks/useMediaQuery";
 import { useSanity } from "../hooks/useSanity";
 
 interface SiteSettings {
@@ -19,30 +17,20 @@ interface SiteSettings {
 const Home = () => {
   const [active, setActive] = useState<number | null>(null);
   const [photo, setPhoto] = useState(false);
-  const [webgl] = useState(hasWebGL);
   const { holiday, putAway } = useHoliday();
-  const [presses, setPresses] = useState(0);
   const { data: settings } = useSanity<SiteSettings>(`*[_type == "siteSettings"][0]`);
 
   return (
     <>
       <HeroSection
-        box={webgl && <BentoBox active={active} onSelect={setActive} holiday={holiday} holidayPresses={presses} />}
         note={
           holiday && (
             <div className="mt-8 max-w-[19rem] border-t border-ink/10 pt-4 text-[15px] leading-relaxed md:mt-12">
-              {!webgl && (
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="mb-3 h-12 w-12 fill-none stroke-accent stroke-[1.4]" strokeLinejoin="round" strokeLinecap="round">
-                  <path d={holiday.ornament} />
-                </svg>
-              )}
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="mb-3 h-12 w-12 fill-none stroke-accent stroke-[1.4]" strokeLinejoin="round" strokeLinecap="round">
+                <path d={holiday.ornament} />
+              </svg>
               <p>{holiday.greeting}</p>
-              <div className="flex gap-x-6 font-semibold text-accent underline underline-offset-4">
-                {webgl && holiday.action && (
-                  <button type="button" onClick={() => setPresses((n) => n + 1)} className="min-h-11 underline">
-                    {holiday.action}
-                  </button>
-                )}
+              <div className="font-semibold text-accent underline-offset-4">
                 <button type="button" onClick={putAway} className="min-h-11 underline">
                   Put away
                 </button>
@@ -51,7 +39,7 @@ const Home = () => {
           )
         }
       >
-        <BoxLinks onSelect={setActive} />
+        <PieceList onSelect={setActive} />
       </HeroSection>
 
       <SelectedWork />
@@ -75,7 +63,7 @@ const Home = () => {
         </div>
       </section>
 
-      <BoxPanel
+      <PiecePanel
         active={active}
         onChange={setActive}
         experience={settings?.experience}

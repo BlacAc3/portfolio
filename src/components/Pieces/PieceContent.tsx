@@ -1,28 +1,20 @@
-import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { HiArrowRight } from "react-icons/hi2";
 import me from "../../assets/me.webp";
-import { preloadShelf } from "../Shelf/loading";
-import type { BentoCell } from "./bentoData";
-import { drawMotif, fontsReady } from "./covers";
+import type { Piece } from "./pieces";
 
-interface BentoPageContentProps {
-  cell: BentoCell;
+interface PieceContentProps {
+  cell: Piece;
   experience?: string;
   onExpandImage: () => void;
   /** A link inside is taking the visitor to another page. */
   onLeave: () => void;
 }
 
-/** The page inside a piece. Its header is the piece itself: same glaze, same stamp. */
-const BentoPageContent = ({ cell, experience, onExpandImage, onLeave }: BentoPageContentProps) => {
+/** The page inside a piece. Its header wears the piece's own colour. */
+const PieceContent = ({ cell, experience, onExpandImage, onLeave }: PieceContentProps) => {
   const { page } = cell;
   const isAaron = cell.id === "aaron";
-  const motif = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    fontsReady().then(() => motif.current && drawMotif(motif.current, cell));
-  }, [cell]);
-
   // Live Sanity value overrides the placeholder "Years" figure.
   const stats = page.stats?.map((stat) =>
     cell.id === "experience" && stat.label === "In the craft"
@@ -33,8 +25,8 @@ const BentoPageContent = ({ cell, experience, onExpandImage, onLeave }: BentoPag
   return (
     <article>
       <header
-        style={{ background: cell.glaze, color: cell.ink }}
-        className="flex items-end justify-between gap-8 px-6 pb-8 pt-20 sm:px-10 md:px-14 md:pb-10 md:pt-16"
+        style={{ background: cell.color, color: cell.ink }}
+        className="px-6 pb-8 pt-20 sm:px-10 md:px-14 md:pb-10 md:pt-16"
       >
         <div>
           <p className="text-[15px] font-semibold">{cell.eyebrow}</p>
@@ -42,7 +34,6 @@ const BentoPageContent = ({ cell, experience, onExpandImage, onLeave }: BentoPag
             {cell.title.replace(" —", "\u00a0—")}
           </h2>
         </div>
-        <canvas ref={motif} aria-hidden="true" className="hidden h-44 w-44 shrink-0 opacity-80 sm:block md:mr-10" />
       </header>
 
       <div className="px-6 pb-12 pt-9 sm:px-10 md:px-14 md:pb-16 md:pt-12">
@@ -113,7 +104,6 @@ const BentoPageContent = ({ cell, experience, onExpandImage, onLeave }: BentoPag
           <Link
             to={page.cta.to}
             onClick={onLeave}
-            onPointerEnter={page.cta.to === "/about" ? () => void preloadShelf() : undefined}
             className="press mt-12 inline-flex min-h-12 items-center gap-3 rounded-full bg-accent px-6 text-[15px] font-bold text-canvas"
           >
             {page.cta.label}
@@ -125,4 +115,4 @@ const BentoPageContent = ({ cell, experience, onExpandImage, onLeave }: BentoPag
   );
 };
 
-export default BentoPageContent;
+export default PieceContent;

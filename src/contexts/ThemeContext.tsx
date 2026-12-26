@@ -95,27 +95,3 @@ export const useTheme = () => {
   if (!ctx) throw new Error("useTheme must be used inside <ThemeProvider>");
   return ctx;
 };
-
-/** Hex colours for canvas/WebGL code, which can't read CSS variables. */
-export const PALETTE = {
-  dark: {
-    canvas: "#1a1612",
-    surface: "#241e19",
-    raised: "#2f2822",
-    ink: "#f4ede3",
-    accent: "#dcb077",
-    accentSoft: "#ecdcc0",
-    particles: "#f4ede3",
-  },
-  light: {
-    canvas: "#e8e0d3",
-    surface: "#f0eadf",
-    raised: "#ddd3c3",
-    ink: "#2b2219",
-    accent: "#c08a45",
-    accentSoft: "#8a5a1c",
-    particles: "#8a5a1c",
-  },
-} as const;
-
-export const usePalette = () => PALETTE[useTheme().theme];

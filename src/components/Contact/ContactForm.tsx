@@ -1,11 +1,7 @@
-import { Suspense, lazy, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { HiArrowRight } from "react-icons/hi2";
 import emailjs from "@emailjs/browser";
-import { hasWebGL, usePrefersReducedMotion } from "../../hooks/useMediaQuery";
-import type { Slot } from "../Three/PaperPlane";
 import { EMAIL } from "./email";
-
-const PaperPlane = lazy(() => import("../Three/PaperPlane"));
 
 type SubmitStatus = "success" | "error" | null;
 
@@ -75,28 +71,8 @@ const ContactForm = () => {
     }
   };
 
-  /* Where the desk pad goes, measured so the canvas can draw it there. */
-  const still = usePrefersReducedMotion();
-  const [webgl] = useState(hasWebGL);
-  const card = useRef<HTMLDivElement>(null);
-  const pad = useRef<HTMLDivElement>(null);
-  const [slot, setSlot] = useState<Slot | null>(null);
-  useEffect(() => {
-    if (!webgl || !card.current || !pad.current) return;
-    const measure = () => {
-      const c = card.current!.getBoundingClientRect();
-      const p = pad.current!.getBoundingClientRect();
-      const next = { x: p.left - c.left, y: p.top - c.top, w: p.width, h: p.height };
-      setSlot((s) => (s && s.x === next.x && s.y === next.y && s.w === next.w && s.h === next.h ? s : next));
-    };
-    const ro = new ResizeObserver(measure);
-    ro.observe(card.current);
-    ro.observe(pad.current);
-    return () => ro.disconnect();
-  }, [webgl]);
-
   return (
-    <div ref={card} className="relative rounded-[24px] bg-surface p-5 shadow-[var(--card-shadow)] sm:p-8 md:p-10">
+    <div className="rounded-[24px] bg-surface p-5 shadow-[var(--card-shadow)] sm:p-8 md:p-10">
       <h2 className="text-2xl font-black tracking-tight md:text-3xl">Send a message</h2>
       <p className="mb-8 mt-2 text-muted">All fields are required. Pick a topic to fill in the subject.</p>
 
@@ -223,26 +199,15 @@ const ContactForm = () => {
           )}
         </div>
 
-        <div className="grid items-center gap-5 sm:grid-cols-[auto_1fr] sm:gap-8">
           <button
             type="submit"
             disabled={isSubmitting}
-            className="press inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-accent px-8 text-base font-bold text-canvas disabled:pointer-events-none disabled:opacity-60 max-sm:order-2"
+            className="press inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-accent px-8 text-base font-bold text-canvas disabled:pointer-events-none disabled:opacity-60 max-sm:w-full"
           >
             {isSubmitting ? "Sending…" : "Send message"}
             <HiArrowRight aria-hidden="true" className="h-4 w-4" />
           </button>
-          {webgl && <div ref={pad} aria-hidden="true" className="h-48 sm:h-56" />}
-        </div>
       </form>
-
-      {slot && (
-        <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-[24px]">
-          <Suspense fallback={null}>
-            <PaperPlane slot={slot} sent={submitStatus === "success"} still={still} />
-          </Suspense>
-        </div>
-      )}
     </div>
   );
 };
