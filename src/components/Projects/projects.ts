@@ -22,7 +22,7 @@ export const projectsData: Project[] = [
     id: "1",
     title: "Educational Management System",
     description:
-      "Architected the backend and spearheaded frontend integration for a comprehensive gamified EMS using Django and React. Designed a complex relational database schema mapping intricate many-to-many relationships.",
+      "A gamified school platform used by 1,000+ students, teachers and parents. I designed the Django backend and its 40+ table schema, led the React integration, and built the APIs behind the live dashboards.",
     period: "Aug 2025 — Jun 2026",
     role: "Full Stack Engineer · IYF Studios",
     tech: ["Django", "React", "PostgreSQL"],
@@ -32,7 +32,7 @@ export const projectsData: Project[] = [
     id: "2",
     title: "Membership Platform",
     description:
-      "Engineered a secure, highly scalable membership platform using Django. Designed robust user provisioning workflows, implemented strict Role-Based Access Control (RBAC), and managed the database architecture for complex subscription lifecycles.",
+      "A Django platform for 500+ members. I built the user provisioning, the role-based access control (RBAC) and the data model that follows each subscription through its life.",
     period: "Jan 2026 — Mar 2026",
     role: "Backend Engineer · Heckerbella",
     tech: ["Django", "RBAC", "PostgreSQL"],
@@ -42,7 +42,7 @@ export const projectsData: Project[] = [
     id: "3",
     title: "Job / Recruitment Platform",
     description:
-      "Designed a multi-tenant backend utilizing Django and PostgreSQL. Engineered a highly concurrent job queue system using Celery and Redis for asynchronous processing. Integrated sub-millisecond full-text search capabilities.",
+      "A multi-tenant Django and PostgreSQL backend that keeps recruiter and candidate data apart. A Celery and Redis queue handles about 5,000 emails and events a day, and search covers 50,000+ records in under 100 ms.",
     period: "Aug 2024 — Mar 2025",
     role: "Backend Engineer · Heckerbella",
     tech: ["Django", "PostgreSQL", "Celery", "Redis"],

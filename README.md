@@ -75,6 +75,17 @@ Preview one on any day with `?holiday=<id>`: `new-years-eve`, `new-year`, `valen
 
 ---
 
+## 🏁 Pit Lane Atelier (concept)
+
+A separate site concept at `/atelier/`. Its code is in `src/atelier/` and its page is `atelier/index.html`; the main site is not affected.
+
+- **Two styles:** pit lane and garden share one layout and motion. The switch in the nav remembers the choice. Link straight to one with `/atelier/?style=pitlane` or `/atelier/?style=garden`.
+- **Time trial:** the hero car drives itself until someone holds the circuit, Space, W or Up; let go to brake, Q or Escape for autopilot. The driving is in `src/atelier/race.ts`. After changing it or the circuit, run `node design/racing-line.mjs` to find the fastest line again; the best lap is kept in the visitor's browser.
+- **Materials** are drawn in the browser by `src/atelier/gl/shaders.ts`; there are no texture images. Without WebGL, plates fall back to plain colour.
+- **Objects** are solid shapes in `src/atelier/gl/` (`steering.ts`, `gate.ts` and so on), traced by `solids.ts`.
+- **Sample content:** the lap times are made up, and the page says so. The circuit is invented.
+- **Research and design notes** are in `design/`.
+
 ## 🌐 Deployment (Vercel)
 
 The project is optimized for Vercel.
@@ -85,6 +96,10 @@ To allow page refreshes on deep routes (e.g., `/work`) without 404 errors, a `ve
 ```json
 {
   "rewrites": [
+    {
+      "source": "/atelier/:path*",
+      "destination": "/atelier/index.html"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"

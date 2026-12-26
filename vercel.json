@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/atelier/:path*",
+      "destination": "/atelier/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

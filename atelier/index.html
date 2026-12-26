@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="pitlane">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>The Black Ace, Aaron Ezeala</title>
+        <meta name="description" content="Aaron Ezeala, full-stack engineer and artist. Web apps, APIs, automation and the servers behind them." />
+        <!-- A concept, not the live portfolio: keep it out of search results. -->
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#0f0d0c" />
+        <!-- Choose the style before first paint: ?style= for links, then the
+             visitor's saved choice. Kept in step with src/atelier/style.tsx. -->
+        <script>
+            (function () {
+                var ok = { pitlane: 1, garden: 1 };
+                var s = new URLSearchParams(location.search).get("style");
+                try {
+                    if (ok[s]) localStorage.setItem("atelier-style", s);
+                    else s = localStorage.getItem("atelier-style");
+                } catch (e) {}
+                if (ok[s]) document.documentElement.dataset.theme = s;
+            })();
+        </script>
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <!-- One stylesheet for both styles; a font file is only fetched when used. -->
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap"
+        />
+    </head>
+    <body>
+        <div id="root"></div>
+        <noscript>You need to enable JavaScript to view this page.</noscript>
+        <script type="module" src="/src/atelier/main.tsx"></script>
+    </body>
+</html>
