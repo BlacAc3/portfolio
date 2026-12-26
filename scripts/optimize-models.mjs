@@ -65,16 +65,21 @@ const colourMapsOnly = (doc) => {
     m.setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null);
 };
 
-/** Simplify hidden or dark parts much harder than the ones people look at. */
-const coarsen = (doc, keep, ratio, error) => {
-  for (const mesh of doc.getRoot().listMeshes())
-    for (const p of mesh.listPrimitives()) {
-      if (keep.test(p.getMaterial()?.getName() ?? "")) continue;
-      // Split normals pin every edge in place. Without them three shades flat.
-      p.setAttribute("NORMAL", null);
+/** Grilles, cabin and running gear: dark or behind glass, so far less will do. */
+const coarsen = (doc) => {
+  const cabin = /interior|seat|steer|screen/;
+  for (const n of meshNodes(doc)) {
+    let top = n;
+    while (top && !top.getName().startsWith("812_")) top = top.getParentNode();
+    const name = top?.getName() ?? "";
+    if (/wheel/.test(name)) continue;
+    for (const p of n.getMesh().listPrimitives()) {
+      if (!/^(black|chromeplast)_812$/.test(p.getMaterial()?.getName() ?? "")) continue;
       weldPrimitive(p);
+      const [ratio, error] = cabin.test(name) ? [0.12, 0.02] : [0.2, 0.008];
       simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio, error });
     }
+  }
 };
 
 const stripLights = (doc) => {
@@ -87,7 +92,7 @@ const stripLights = (doc) => {
  * material: far fewer draw calls, but node names are lost, so only for
  * models nothing animates by name.
  */
-async function build({ src, out, edit, ratio, error = 0.0008, texSize, merge = false }) {
+async function build({ src, out, edit, ratio, error = 0.0008, texSize, merge = false, normals = 10 }) {
   const doc = await io.read(`${SRC}/${src}`);
   const before = tris(doc);
   stripLights(doc);
@@ -101,7 +106,7 @@ async function build({ src, out, edit, ratio, error = 0.0008, texSize, merge = f
     simplify({ simplifier: MeshoptSimplifier, ratio, error }),
     textureCompress({ encoder: sharp, targetFormat: "webp", resize: [texSize, texSize], quality: 82 }),
     prune(),
-    meshopt({ encoder: MeshoptEncoder, level: "medium" }),
+    meshopt({ encoder: MeshoptEncoder, level: "medium", quantizeNormal: normals }),
   );
   await io.write(`${OUT}/${out}`, doc);
   const kb = (statSync(`${OUT}/${out}`).size / 1024).toFixed(0);
@@ -113,9 +118,11 @@ async function build({ src, out, edit, ratio, error = 0.0008, texSize, merge = f
 await build({
   src: "ferrari_812.glb",
   out: "ferrari-812.glb",
-  // Seen at shelf size, so the cabin and undertray can be coarse.
-  ratio: 0.2,
-  error: 0.003,
+  // It fills the screen on About: keep the curves and their normals.
+  ratio: 0.6,
+  error: 0.0004,
+  // The zebra stripes on About show every rounding error in a normal.
+  normals: 12,
   texSize: 512,
   edit: (doc) => {
     dropAttributes(doc, /^(TEXCOORD|TANGENT|COLOR)/);
@@ -125,7 +132,7 @@ await build({
         n.traverse((c) => c !== n && c.dispose());
         n.dispose();
       }
-    coarsen(doc, /^body_812$/, 0.15, 0.012);
+    coarsen(doc);
   },
 });
 

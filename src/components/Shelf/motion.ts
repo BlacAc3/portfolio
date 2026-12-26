@@ -8,10 +8,12 @@ export const smooth = (t: number) => t * t * (3 - 2 * t);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
- * Where the visitor is along the shelf: 0 at the first stop, 7 at the last.
- * The page writes it from the scroll position; the scene reads it.
+ * Where the visitor is along the shelf: -1 at the opening, 0 at the first
+ * stop, 7 at the last. `u` rests at each stop while it is read; `p` never
+ * rests, so an object can keep moving with the scroll while the shelf is
+ * still. The page writes both; the scene reads them.
  */
-export const shelf = { u: 0 };
+export const shelf = { u: -1, p: -1 };
 /** 1 when stop `i` is centred, 0 by the time it is `reach` away. */
 export const nearness = (i: number, reach = 0.5) => smooth(1 - clamp01(Math.abs(shelf.u - i) / reach));
 
@@ -27,7 +29,7 @@ export interface Spring {
  */
 export const useSprings = (
   count: number,
-  { k = 170, c = 18, still }: { k?: number; c?: number; still: boolean },
+  { k = 170, c = 18, still, order = 0 }: { k?: number; c?: number; still: boolean; /** Negative runs before the frame's other work. */ order?: number },
   apply: (springs: Spring[], dt: number) => void,
 ) => {
   const invalidate = useThree((s) => s.invalidate);
@@ -54,7 +56,7 @@ export const useSprings = (
     }
     apply(ref.current, dt);
     if (moving) invalidate();
-  });
+  }, order);
   return ref;
 };
 

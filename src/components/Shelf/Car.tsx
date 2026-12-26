@@ -46,8 +46,8 @@ const zebraMat = () =>
       varying vec3 vV;
       void main() {
         vec3 r = reflect(-normalize(vV), normalize(vN));
-        float f = fract(r.y * 5.0 + r.x * 1.2);
-        float w = fwidth(r.y * 5.0) * 1.5;
+        float f = fract(r.y * 2.6 + r.x * 0.7);
+        float w = fwidth(r.y * 2.6) * 1.5;
         float s = smoothstep(0.5 - w, 0.5 + w, f) - smoothstep(1.0 - w, 1.0, f);
         vec3 col = mix(uDark, uLight, s);
         gl_FragColor = vec4(col, uOpacity);
@@ -136,6 +136,10 @@ const EXPLODE: [RegExp, Stage, V][] = [
   [/^812_.*_R$/, 2, [0, 0.55, -0.25]],
   [/^812_steeringbox$/, 2, [0, 0.55, 0.25]],
 ];
+/** The body stays low enough to leave its word on the wall readable. */
+const LIFT = [new THREE.Vector3(1, 0.8, 1), new THREE.Vector3(1, 1, 1), new THREE.Vector3(1, 1, 1)];
+/** Nobody can see these through the tinted glass, so a whole car skips drawing them. */
+const INSIDE = /interior|screen|seat|steer|subframe|halfshaft|diff|arm|swaybar|tierod/;
 const BADGES = /logo|emblem/i;
 /** Tyre outer radius: hubs sit this high so all four touch the ground. */
 const WHEEL_R = 0.32;
@@ -205,16 +209,17 @@ function rig812(scene: THREE.Object3D) {
     polygonOffsetUnits: -4,
   });
   const zebra = zebraMat();
-  const tail = new THREE.MeshStandardMaterial({ color: "#5a0808", emissive: "#ff1a1a", emissiveIntensity: 0.6, flatShading: true });
-  const lamp = new THREE.MeshStandardMaterial({ color: "#fff6e6", emissive: "#fff1d6", emissiveIntensity: 0.9, flatShading: true });
+  const tail = new THREE.MeshStandardMaterial({ color: "#5a0808", emissive: "#ff1a1a", emissiveIntensity: 0.6 });
+  const lamp = new THREE.MeshStandardMaterial({ color: "#fff6e6", emissive: "#fff1d6", emissiveIntensity: 0.9 });
   // The file's chrome and bare-metal parts read as chalk under the studio lights.
-  const rim = new THREE.MeshStandardMaterial({ color: "#b4b4b9", metalness: 0.7, roughness: 0.42, flatShading: true });
-  const chassis = new THREE.MeshStandardMaterial({ color: "#6d6a66", metalness: 0.6, roughness: 0.5, flatShading: true });
+  const rim = new THREE.MeshStandardMaterial({ color: "#b4b4b9", metalness: 0.7, roughness: 0.42 });
+  const chassis = new THREE.MeshStandardMaterial({ color: "#6d6a66", metalness: 0.6, roughness: 0.5 });
   const rubber = new THREE.MeshStandardMaterial({ color: "#1b1b1c", metalness: 0, roughness: 0.88, side: THREE.DoubleSide });
   const tyre = tyreGeometry();
 
   const parts: Part[] = [];
   const zebras: THREE.Mesh[] = [];
+  const inside: THREE.Object3D[] = [];
   let wheel: THREE.Object3D | null = null;
   const discs: Record<string, THREE.Object3D> = {};
 
@@ -224,12 +229,13 @@ function rig812(scene: THREE.Object3D) {
       wheel = o;
       return;
     }
+    if (INSIDE.test(name)) inside.push(o);
     if (name.startsWith("812_brakedisc_")) discs[name.slice(-2)] = o;
     const rule = EXPLODE.find(([re]) => re.test(name));
     if (rule && o.parent) {
       const c = centre(o);
       const a = o.parent.worldToLocal(c.clone());
-      const b = o.parent.worldToLocal(c.clone().add(new THREE.Vector3(...rule[2])));
+      const b = o.parent.worldToLocal(c.clone().add(new THREE.Vector3(...rule[2]).multiply(LIFT[rule[1]])));
       parts.push({ obj: o, base: o.position.clone(), delta: b.sub(a), stage: rule[1] });
     }
     // Children move with their parent, so only the outermost match counts.
@@ -284,7 +290,7 @@ function rig812(scene: THREE.Object3D) {
     return { key: k, side: k[1] === "L" ? 1 : -1, y: WHEEL_R, z: c.z, disc: d };
   });
 
-  return { root, parts, zebras, mats: [zebra, paint, tail, lamp, rim, chassis, rubber], geos: [tyre], zebra, wheelTmpl, hubs, tyre, rubber };
+  return { root, parts, inside, zebras, mats: [zebra, paint, tail, lamp, rim, chassis, rubber], geos: [tyre], zebra, wheelTmpl, hubs, tyre, rubber };
 }
 
 /** The red 812. Everything about its pose comes from `ctl`. */
@@ -351,7 +357,8 @@ export const Car = ({ ctl, onReady }: { ctl: CarControl; onReady: () => void }) 
       w.spin.rotation.x = ctl.travel / WHEEL_R;
     });
 
-    const apart = ctl.explode > 0.01;
+    const apart = ctl.explode > 0.001;
+    for (const o of rig.inside) o.visible = apart;
     if (engineRef.current) {
       engineRef.current.visible = apart;
       engineRef.current.position.set(ENGINE_AT[0], ENGINE_AT[1] + ed * 1.05, ENGINE_AT[2] + ed * 0.45);
@@ -370,7 +377,7 @@ export const Car = ({ ctl, onReady }: { ctl: CarControl; onReady: () => void }) 
       brakeRef.current.position.set(fl.side * (0.77 + ew * 0.6), fl.y + ew * 0.25, fl.z);
     }
     if (fl.disc) fl.disc.visible = !apart;
-    if (bodyLabelRef.current) bodyLabelRef.current.position.set(0, 1.25 + eb * 2.1, -0.5);
+    if (bodyLabelRef.current) bodyLabelRef.current.position.set(0, 1.25 + eb * 1.68, -0.5);
 
     for (const z of rig.zebras) z.visible = ctl.zebra > 0.01;
     rig.zebra.uniforms.uOpacity.value = ctl.zebra;
@@ -399,7 +406,7 @@ export const Car = ({ ctl, onReady }: { ctl: CarControl; onReady: () => void }) 
         <group rotation-y={-Math.PI / 2}>
           <Engine />
         </group>
-        <PartLabel position={[0, 0.75, 0]} labelRef={label(0)}>
+        <PartLabel position={[0, 0.45, 1.75]} labelRef={label(0)}>
           6.5 L V12, 800 cv
         </PartLabel>
       </group>
@@ -413,18 +420,18 @@ export const Car = ({ ctl, onReady }: { ctl: CarControl; onReady: () => void }) 
         <mesh material={steel} rotation-z={Math.PI / 2}>
           <cylinderGeometry args={[0.07, 0.07, 1.4, 12]} />
         </mesh>
-        <PartLabel position={[0, 0.5, 0]} labelRef={label(1)}>
+        <PartLabel position={[0, 0.15, -1.35]} labelRef={label(1)}>
           7-speed dual-clutch transaxle
         </PartLabel>
       </group>
       <group ref={brakeRef} visible={false}>
         <primitive object={brakeObj} />
-        <PartLabel position={[0.1, 0.55, 0.15]} labelRef={label(2)}>
+        <PartLabel position={[0.1, -0.05, 1.5]} labelRef={label(2)}>
           Carbon-ceramic brakes
         </PartLabel>
       </group>
       <group ref={bodyLabelRef}>
-        <PartLabel position={[0, 0, 0]} labelRef={label(3)}>
+        <PartLabel position={[0, 0.1, -2.1]} labelRef={label(3)}>
           Bodywork: active aero flaps
         </PartLabel>
       </group>

@@ -13,6 +13,7 @@ const Daylight = ({
   reach = 4,
   front = 0,
   level = 1,
+  from = [-4.5, 8, 3.5],
   sun,
 }: {
   theme: Theme;
@@ -20,6 +21,8 @@ const Daylight = ({
   front?: number;
   /** Turned down when a scene brings its own light. */
   level?: number;
+  /** Where the window is. Lower throws longer shadows. */
+  from?: [number, number, number];
   sun?: Ref<THREE.Group>;
 }) => {
   const light = theme === "light";
@@ -31,7 +34,7 @@ const Daylight = ({
         <primitive object={target} />
         <directionalLight
           target={target}
-          position={[-4.5, 8, 3.5]}
+          position={from}
           intensity={(light ? 2.3 : 1.9) * level}
           color={light ? "#fffaf2" : "#fff0dc"}
           castShadow

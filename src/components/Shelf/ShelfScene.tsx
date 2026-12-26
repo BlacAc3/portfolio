@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo, useRef } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
@@ -8,6 +8,8 @@ import Quiet from "../Three/Quiet";
 import { block, brassMaterial, disposeMaterial, woodMaterial } from "../Three/materials";
 import { CHAPTERS } from "./chapters";
 import { lerp, shelf } from "./motion";
+import Wall from "./Wall";
+import Warm from "./Warm";
 import { shelfLoad } from "./loading";
 import {
   Bench,
@@ -29,13 +31,14 @@ import {
  */
 
 const FOV = 24;
-const PITCH = (14 * Math.PI) / 180;
+const PITCH = (11 * Math.PI) / 180;
 const PLANK = 0.42;
 
-/** Room each stop needs: width and height above the shelf, in metres. */
+/** Room the opening and each stop need: width and height above the shelf, in metres. */
 const ROOM: [w: number, h: number][] = [
+  [4.7, 1.6],
   [5.7, 2.6],
-  [5.7, 4.15],
+  [6.5, 3.6],
   [5.6, 1.9],
   [5, 3.1],
   [6, 3.5],
@@ -52,13 +55,14 @@ export interface ShelfSceneProps {
   near: number;
   still: boolean;
   tree: boolean;
-  /** Pixels to keep clear at the top and bottom of the canvas. */
-  top: number;
+  /** How high the opening and each stop may reach, in pixels from the top. */
+  roofs: number[];
+  /** Pixels to keep clear at the bottom of the canvas. */
   bottom: number;
   onReady: () => void;
 }
 
-const Rig = ({ top, bottom }: { top: number; bottom: number }) => {
+const Rig = ({ roofs, bottom }: Pick<ShelfSceneProps, "roofs" | "bottom">) => {
   const { theme } = useTheme();
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const size = useThree((s) => s.size);
@@ -71,7 +75,6 @@ const Rig = ({ top, bottom }: { top: number; bottom: number }) => {
     const tan = Math.tan((FOV * Math.PI) / 360);
     const aspect = size.width / Math.max(1, size.height);
     const edge = -1 + (2 * bottom) / size.height;
-    const roof = 1 - (2 * top) / size.height;
     const cos = Math.cos(PITCH);
     const sin = Math.sin(PITCH);
     // Depth and height of a point, seen from a camera whose shelf edge is
@@ -83,7 +86,8 @@ const Rig = ({ top, bottom }: { top: number; bottom: number }) => {
       const v = edge * d * tan + dy * cos - dz * sin;
       return [depth, v / (depth * tan)];
     };
-    const dist = ROOM.map(([w, h]) => {
+    const dist = ROOM.map(([w, h], i) => {
+      const roof = 1 - (2 * roofs[i]) / size.height;
       let lo = 4;
       let hi = 80;
       for (let k = 0; k < 24; k++) {
@@ -99,7 +103,7 @@ const Rig = ({ top, bottom }: { top: number; bottom: number }) => {
       return hi;
     });
     return { tan, edge, cos, sin, dist };
-  }, [size, top, bottom]);
+  }, [size, roofs, bottom]);
 
   useEffect(() => {
     camera.fov = FOV;
@@ -111,8 +115,9 @@ const Rig = ({ top, bottom }: { top: number; bottom: number }) => {
   }, [camera, fit, theme, invalidate]);
 
   useFrame(() => {
-    const i = Math.min(ROOM.length - 1, Math.floor(shelf.u));
-    const d = lerp(fit.dist[i], fit.dist[Math.min(ROOM.length - 1, i + 1)], shelf.u - i);
+    const at = shelf.u + 1;
+    const i = Math.min(ROOM.length - 1, Math.floor(at));
+    const d = lerp(fit.dist[i], fit.dist[Math.min(ROOM.length - 1, i + 1)], at - i) * (1 + 0.05 * Math.sin((at - i) * Math.PI));
     const x = shelf.u * STEP;
     // From the shelf edge, back along the view and down to put it at `edge`.
     const drop = fit.edge * d * fit.tan;
@@ -127,7 +132,7 @@ const Rig = ({ top, bottom }: { top: number; bottom: number }) => {
 
   return (
     <>
-      <Daylight theme={theme} reach={5.5} front={1.1} sun={sun} />
+      <Daylight theme={theme} reach={7.5} front={1.1} from={[-5.2, 5, 6]} sun={sun} />
       <group ref={shadow}>
         <ContactShadows
           position={[0, 0.006, 0]}
@@ -146,7 +151,7 @@ const Rig = ({ top, bottom }: { top: number; bottom: number }) => {
 const Plank = () => {
   const { theme } = useTheme();
   const { wood, brass } = useMemo(() => ({ wood: woodMaterial("#fff"), brass: brassMaterial() }), []);
-  const length = STEP * (CHAPTERS.length - 1) + 40;
+  const length = STEP * (CHAPTERS.length - 1) + 70;
   const board = useMemo(() => block(length, PLANK, SHELF_DEPTH, 0.05, "x", 0.13), [length]);
   useEffect(() => void wood.color.set(theme === "light" ? "#a47c58" : "#9a7350"), [wood, theme]);
   useEffect(
@@ -181,11 +186,15 @@ const Follow = () => {
 
 const STOPS = [null, null, null, Bench, Computers, Learning, Languages, Gym];
 
-const ShelfScene = ({ presses, onPress, near, still, tree, top, bottom, onReady }: ShelfSceneProps) => {
+const ShelfScene = ({ presses, onPress, near, still, tree, roofs, bottom, onReady }: ShelfSceneProps) => {
+  /** Stops prepared so far. They are made one after the other, once the car is in. */
+  const [warm, setWarm] = useState(2);
+  const next = useCallback(() => window.setTimeout(() => setWarm((n) => n + 1), 120), []);
   const ready = useCallback(() => {
+    next();
     shelfLoad.ready = true;
     onReady();
-  }, [onReady]);
+  }, [onReady, next]);
 
   const props = (i: number): StopProps => ({ stop: i, presses: presses[i], still, onPress });
   return (
@@ -199,7 +208,8 @@ const ShelfScene = ({ presses, onPress, near, still, tree, top, bottom, onReady 
       aria-hidden="true"
     >
       <Follow />
-      <Rig top={top} bottom={bottom} />
+      <Rig roofs={roofs} bottom={bottom} />
+      <Wall />
       <Plank />
       <group visible={near <= 3}>
         <Quiet onFail={ready}>
@@ -211,11 +221,13 @@ const ShelfScene = ({ presses, onPress, near, still, tree, top, bottom, onReady 
       {STOPS.map(
         (Stop, i) =>
           Stop &&
-          Math.abs(near - i) <= 1 && (
-            <group key={CHAPTERS[i].id} position-x={i * STEP}>
+          (i <= warm || Math.abs(near - i) <= 1) && (
+            <group key={CHAPTERS[i].id} position-x={i * STEP} visible={Math.abs(near - i) <= 1}>
               <Quiet>
                 <Suspense fallback={null}>
-                  <Stop {...props(i)} />
+                  <Warm onReady={next}>
+                    <Stop {...props(i)} />
+                  </Warm>
                 </Suspense>
               </Quiet>
             </group>

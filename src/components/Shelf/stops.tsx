@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -17,6 +17,7 @@ import {
 import { Car, type CarControl } from "./Car";
 import { BIKE_MODEL } from "./chapters";
 import { TILES, desktopTexture, tileTexture, type TileKey } from "./desktop";
+import Warm from "./Warm";
 import { nearness, seg, shelf, smooth, usePress, useSprings } from "./motion";
 
 /** Distance between stops, in metres. */
@@ -172,8 +173,8 @@ const Bike = () => {
 };
 
 const TURNTABLE_R = 2.2;
-/** How the car stands at each of its stops: turned a little toward you. */
-const YAW = [-0.42, -0.3, -0.5];
+/** How the car stands at the opening and at each of its stops: turned a little toward you. */
+const YAW = [-0.34, -0.42, -0.3, -0.5];
 
 const RoofTree = lazy(() => import("../../holidays/RoofTree"));
 
@@ -198,14 +199,19 @@ export const CarStops = ({
   const roof = useRef<THREE.Group>(null);
   const ctl = useRef<CarControl>({ travel: 0, explode: 0, zebra: 0 });
   const [showBike, setShowBike] = useState(false);
+  const invalidate = useThree((s) => s.invalidate);
+  const carReady = useCallback(() => {
+    onReady();
+    setShowBike(true);
+  }, [onReady]);
 
   // 0: the push. 1: put back together. 2: the turntable.
-  const springs = useSprings(3, { k: 38, c: 9, still }, (s) => {
+  const springs = useSprings(3, { k: 34, c: 11, still, order: -0.5 }, (s) => {
     const u = shelf.u;
     const on = Math.min(2, u);
     const g = car.current;
     if (!g) return;
-    const yaw = YAW.reduce((sum, y, i) => sum + y * nearness(i, 0.45), 0);
+    const yaw = YAW.reduce((sum, y, i) => sum + y * nearness(i - 1, 0.45), 0);
     const design = nearness(2, 0.4);
     const turn = s[2].x * design;
     // The wheels turn by exactly as far as the car has moved.
@@ -215,8 +221,13 @@ export const CarStops = ({
     if (table.current) table.current.rotation.y = turn;
     ctl.current.travel = x;
     // Off the roof before the car comes apart.
-    roof.current?.scale.setScalar(Math.max(0.001, nearness(0, 0.45)));
-    ctl.current.explode = nearness(1, 0.36) * (1 - s[1].x);
+    roof.current?.scale.setScalar(shelf.u < 0 ? 1 : Math.max(0.001, nearness(0, 0.45)));
+    // Arrives whole, comes apart as you read on, and is whole again to leave.
+    const p = shelf.p;
+    const apart = smooth(seg(p, 0.74, 1)) * (1 - smooth(seg(p, 1.05, 1.27))) * (1 - s[1].x);
+    // The labels read their places a frame later.
+    if (apart !== ctl.current.explode) invalidate();
+    ctl.current.explode = apart;
     ctl.current.zebra = design;
   });
 
@@ -228,15 +239,11 @@ export const CarStops = ({
 
   return (
     <>
-      <Pressable onPress={() => onPress(Math.min(2, Math.round(shelf.u)))}>
+      <Pressable onPress={() => onPress(Math.min(2, Math.max(0, Math.round(shelf.u))))}>
         <group ref={car}>
-          <Car
-            ctl={ctl.current}
-            onReady={() => {
-              onReady();
-              setShowBike(true);
-            }}
-          />
+          <Warm>
+            <Car ctl={ctl.current} onReady={carReady} />
+          </Warm>
           {tree && (
             <group ref={roof} position={[-0.62, 1.12, 0]}>
               <Suspense fallback={null}>
@@ -255,7 +262,9 @@ export const CarStops = ({
           <Quiet>
             <Suspense fallback={null}>
               <group position-y={0.95}>
-                <Bike />
+                <Warm>
+                  <Bike />
+                </Warm>
               </group>
             </Suspense>
           </Quiet>
