@@ -1,31 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { CHAPTERS } from "../components/Story/chapters";
 import { onFrame } from "./loop";
-import { useStyle } from "./style";
+import { Words } from "./layouts/shared";
 
 /** Shift lights: how many fill as a chapter is read. The last two are the redline. */
 const LIGHTS = 12;
-
-/** Each word lights as it is reached. It stays ordinary text for readers and search. */
-const Words = ({ text }: { text: string }) => {
-  const words = text.split(" ");
-  return (
-    <p className="words" style={{ ["--n" as string]: words.length }}>
-      {words.map((w, i) => (
-        <span key={i} style={{ ["--i" as string]: i }}>
-          {w}{" "}
-        </span>
-      ))}
-    </p>
-  );
-};
 
 /**
  * Eight chapters, and a Formula 1 gearbox has eight gears. The gear stays in
  * view and shifts up as each chapter arrives; the lights fill as it is read.
  */
 const Gears = () => {
-  const { style } = useStyle();
   const list = useRef<HTMLOListElement>(null);
   const lights = useRef<HTMLDivElement>(null);
   const [gear, setGear] = useState(0);
@@ -53,7 +38,7 @@ const Gears = () => {
       }
       return false;
     });
-  }, [style]);
+  }, []);
 
   return (
     <div className="wrap gears">

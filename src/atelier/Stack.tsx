@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { Plate } from "./content";
 import { setAngle } from "./gl/engine";
 import { onFrame, reducedMotion } from "./loop";
 import Mark from "./Mark";
+import { Notes, type ActAt } from "./Notes";
 import { strike } from "./particles";
 import Surface from "./Surface";
+import Handle from "./three/Handle";
 
 const TOP = 84;
 const LIP = 14;
@@ -17,6 +19,8 @@ const LIP = 14;
 const Stack = ({ plates }: { plates: Plate[] }) => {
   const root = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
+  const [acts, setActs] = useState<Record<string, ActAt>>({});
+  const onAct = useCallback((plate: string, id: string) => setActs((a) => ({ ...a, [plate]: { id, at: performance.now() } })), []);
 
   useEffect(() => {
     if (reducedMotion()) return;
@@ -67,20 +71,14 @@ const Stack = ({ plates }: { plates: Plate[] }) => {
         <article key={p.id} className="plate" style={{ ["--i" as string]: i }} aria-labelledby={`plate-${p.id}`}>
           <div className={`plate-body on-${p.on}`}>
             <Surface look={p.look} />
+            {p.prop && <Handle {...p.prop} onAct={(id) => onAct(p.id, id)} />}
             <div className="plate-head">
               <h3 id={`plate-${p.id}`} className="plate-title">
                 {p.title}
               </h3>
               {p.line && <p className="plate-line">{p.line}</p>}
             </div>
-            <ul className="plate-notes">
-              {p.notes.map((n) => (
-                <li key={n.title}>
-                  <strong>{n.title}</strong>
-                  <span>{n.body}</span>
-                </li>
-              ))}
-            </ul>
+            <Notes plate={p} act={acts[p.id] ?? null} />
             <Link to={{ pathname, hash: "#contact" }} className="btn btn-go">
               {p.action} <Mark />
             </Link>

@@ -1,20 +1,11 @@
 import { projectsData } from "../components/Projects/projects";
 import type { SurfaceOptions } from "./gl/engine";
-import * as decals from "./gl/decals";
-import { gate } from "./gl/gate";
-import { starter } from "./gl/starter";
-import { steering } from "./gl/steering";
-import { wheels } from "./gl/wheels";
+import type { Light } from "./gl/shaders";
+import type { PropName } from "./three/props";
 
 export type Style = "pitlane" | "garden";
 
-type Look = Omit<SurfaceOptions, "day">;
-
-/** Where a plate's object sits: right of centre, clear of the big title. */
-const right =
-  (size: number, y = 0.56) =>
-  (w: number, h: number): [number, number, number] =>
-    w < 720 ? [w * 0.6, h * 0.72, Math.min(w * 0.37, h * 0.235)] : [w * 0.775, h * y, Math.min(w * 0.19, h * size)];
+export type SurfaceLook = Omit<SurfaceOptions, "light">;
 
 /** Where a solid object stands: middle and size, as shares of the plate, on desktop and on phones. */
 const stand =
@@ -22,12 +13,21 @@ const stand =
   (w: number, h: number): [number, number, number] =>
     w < 720 ? [w * px, h * py, Math.min(w * pw, h * ph)] : [Math.min(w * x, w - 1.75 * Math.min(w * bw, h * bh)), h * y, Math.min(w * bw, h * bh)];
 
+/** Where an object stands in one of the garden's panels, which are all picture. `size` is the most it may take of either side. */
+const onStage =
+  (x: number, y: number, size: number) =>
+  (w: number, h: number): [number, number, number] => [w * x, h * y, Math.min(w, h * 1.1) * size * 0.5];
+
 export interface Plate {
   id: string;
   title: string;
   action: string;
   notes: { title: string; body: string }[];
-  look: Look;
+  look: SurfaceLook;
+  /** The object standing on the plate, and which control is in effect at first. */
+  prop?: { name: PropName; place: (w: number, h: number) => [number, number, number]; first?: string };
+  /** Which note each control speaks for. */
+  proof?: Record<string, number>;
   /** Says in a few words why this object stands for this service. */
   line?: string;
   /** Text colour that stays readable on this material. */
@@ -89,12 +89,14 @@ export const ART = {
   ],
 };
 
-const plates = (looks: Pick<Plate, "look" | "on" | "line">[]): Plate[] => SERVICES.map((s, i) => ({ ...s, ...looks[i] }));
+const plates = (looks: Pick<Plate, "look" | "on" | "line" | "prop" | "proof">[]): Plate[] => SERVICES.map((s, i) => ({ ...s, ...looks[i] }));
 
 interface StyleContent {
+  /** What the switch calls it. */
   name: string;
+  light: Light;
   themeColor: string;
-  hero: { lines: string[]; words: string[]; lede: string; look: Look };
+  hero: { lines: string[]; words: string[]; lede: string; look: SurfaceLook };
   tower: { title: [string, string]; body: string };
   services: [string, string];
   work: { title: [string, string]; body: string };
@@ -102,13 +104,14 @@ interface StyleContent {
   close: { lines: string[]; word: string };
   plates: Plate[];
   /** Panels for projects that have no picture, in turn. */
-  panels: Look[];
+  panels: SurfaceLook[];
   panelFont: string;
 }
 
 export const STYLES: Record<Style, StyleContent> = {
   pitlane: {
-    name: "Pit lane",
+    name: "Dark",
+    light: "studio",
     themeColor: "#0f0d0c",
     hero: {
       lines: ["Fast.", "Efficient."],
@@ -128,22 +131,29 @@ export const STYLES: Record<Style, StyleContent> = {
       {
         on: "light",
         line: "The part you see and touch.",
-        look: { kind: "carbon", scale: 2.7, solid: steering, object: stand(0.71, 0.55, 0.2, 0.32, 0.5, 0.74, 0.31, 0.2), decal: decals.screen },
+        look: { kind: "carbon", scale: 2.7 },
+        prop: { name: "steering", place: stand(0.71, 0.55, 0.2, 0.32, 0.5, 0.71, 0.31, 0.2) },
+        proof: { UX: 0, RUN: 0, API: 2, DB: 1 },
       },
       {
         on: "light",
         line: "Every request takes the right path.",
-        look: { kind: "walnut", scale: 2.4, solid: gate, object: stand(0.715, 0.53, 0.2, 0.27, 0.48, 0.74, 0.29, 0.17), decal: decals.gate },
+        look: { kind: "walnut", scale: 2.4 },
+        prop: { name: "gate", place: stand(0.715, 0.53, 0.2, 0.27, 0.48, 0.70, 0.29, 0.17), first: "3" },
+        proof: { 1: 0, 2: 0, 3: 1, 4: 1, 5: 2, 6: 2 },
       },
       {
         on: "light",
         line: "One press does the rest.",
-        look: { kind: "leather", scale: 3, solid: starter, object: stand(0.72, 0.52, 0.17, 0.215, 0.5, 0.75, 0.32, 0.165), decal: decals.start },
+        look: { kind: "leather", scale: 3 },
+        prop: { name: "starter", place: stand(0.72, 0.465, 0.14, 0.17, 0.5, 0.7, 0.27, 0.145) },
       },
       {
         on: "light",
         line: "A fresh set, always ready.",
-        look: { kind: "aluminium", scale: 2.6, solid: wheels, object: stand(0.71, 0.545, 0.145, 0.225, 0.5, 0.73, 0.25, 0.145), decal: decals.tyre },
+        look: { kind: "aluminium", scale: 2.6 },
+        prop: { name: "tyres", place: stand(0.71, 0.545, 0.145, 0.225, 0.5, 0.68, 0.24, 0.14) },
+        proof: { swap: 0 },
       },
     ]),
     panels: [
@@ -155,35 +165,59 @@ export const STYLES: Record<Style, StyleContent> = {
     panelFont: '800 $px "Archivo", sans-serif',
   },
   garden: {
-    name: "Garden",
-    themeColor: "#ece7db",
+    name: "Light",
+    light: "garden",
+    themeColor: "#eef0e6",
     hero: {
       lines: ["Leave space.", "Then add"],
       words: ["care.", "intent.", "quiet."],
       lede: "I'm an engineer and an artist. I build web apps, APIs and the servers behind them the way a room is made ready for a guest: nothing extra, everything in its place.",
-      look: { kind: "washi", scale: 2.6, band: 72 },
+      look: { kind: "washi", scale: 2.6, band: 0.27 },
     },
     tower: {
       title: ["The", "shelf"],
-      body: "Five tools, kept close and kept sharp. The one I reach for most sits at the top.",
+      body: "Five tools, kept close and kept sharp. The one I reach for most comes first.",
     },
     services: ["What I", "make"],
     work: { title: ["Finished", "pieces"], body: "Work that has left the workshop, and work still on the bench." },
     faq: ["Before", "you ask"],
     close: { lines: ["The room", "is ready.", "Come in and"], word: "begin." },
     plates: plates([
-      { on: "light", look: { kind: "indigo", scale: 3.6, object: right(0.4) } },
-      { on: "dark", look: { kind: "cedar", scale: 2.4, object: right(0.36) } },
-      { on: "light", look: { kind: "urushi", scale: 2.4, object: right(0.35) } },
-      { on: "dark", look: { kind: "sand", scale: 2.7, object: right(0.42) } },
+      {
+        on: "dark",
+        line: "The part you see and touch.",
+        look: { kind: "sand", scale: 2.5 },
+        prop: { name: "screen", place: onStage(0.5, 0.52, 0.44) },
+        proof: { open: 0, half: 1, shut: 2 },
+      },
+      {
+        on: "dark",
+        line: "A place for everything, opened by whoever should.",
+        look: { kind: "hide", scale: 3.9, object: (w, h) => [w * 0.2, 0, h] },
+        prop: { name: "chest", place: onStage(0.5, 0.53, 0.42) },
+        proof: { top: 0, middle: 1, bottom: 2 },
+      },
+      {
+        on: "light",
+        line: "It fills, tips and starts again by itself.",
+        look: { kind: "moss", scale: 2.8, object: (w, h) => [w * 0.84, h * 0.86, Math.min(w, h) * 0.17] },
+        prop: { name: "tipper", place: onStage(0.5, 0.5, 0.44) },
+      },
+      {
+        on: "dark",
+        line: "Holds under load, comes apart cleanly.",
+        look: { kind: "hinoki", scale: 2.3 },
+        prop: { name: "joint", place: onStage(0.5, 0.53, 0.43) },
+        proof: { locked: 0, key: 1, apart: 2 },
+      },
     ]),
     panels: [
+      { kind: "hide", scale: 3.4, engrave: 1 },
+      { kind: "hinoki", scale: 2.2, engrave: 1 },
       { kind: "washi", scale: 2.6, engrave: 1 },
-      { kind: "indigo", scale: 3 },
-      { kind: "cedar", scale: 2 },
-      { kind: "urushi", scale: 2 },
+      { kind: "moss", scale: 2.6 },
     ],
-    panelFont: '400 $px "Newsreader", serif',
+    panelFont: '400 $px "Newsreader"',
   },
 };
 

@@ -8,17 +8,20 @@
         <!-- A concept, not the live portfolio: keep it out of search results. -->
         <meta name="robots" content="noindex" />
         <meta name="theme-color" content="#0f0d0c" />
-        <!-- Choose the style before first paint: ?style= for links, then the
-             visitor's saved choice. Kept in step with src/atelier/style.tsx. -->
+        <!-- Choose dark (pitlane) or light (garden) before first paint: ?style=
+             for links, then the visitor's saved choice, then their device.
+             Kept in step with src/atelier/style.tsx. -->
         <script>
             (function () {
-                var ok = { pitlane: 1, garden: 1 };
+                var ok = { pitlane: "#0f0d0c", garden: "#eef0e6" };
                 var s = new URLSearchParams(location.search).get("style");
                 try {
                     if (ok[s]) localStorage.setItem("atelier-style", s);
                     else s = localStorage.getItem("atelier-style");
                 } catch (e) {}
-                if (ok[s]) document.documentElement.dataset.theme = s;
+                if (!ok[s]) s = matchMedia("(prefers-color-scheme: dark)").matches ? "pitlane" : "garden";
+                document.documentElement.dataset.theme = s;
+                document.querySelector('meta[name="theme-color"]').content = ok[s];
             })();
         </script>
         <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

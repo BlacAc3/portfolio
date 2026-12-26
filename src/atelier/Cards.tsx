@@ -18,7 +18,7 @@ const Panel = ({ project, index }: { project: Project; index: number }) => {
   return (
     <div className="card-panel">
       <Surface look={look} />
-      {!look.engrave && <span className={`card-short on-${look.kind === "cedar" ? "dark" : "light"}`}>{project.short}</span>}
+      {!look.engrave && <span className="card-short on-light">{project.short}</span>}
     </div>
   );
 };

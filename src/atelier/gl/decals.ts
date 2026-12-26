@@ -65,7 +65,7 @@ export const gate: Decal = (ctx, _w, _h, [x, y, r]) => {
 };
 
 /** Printing on the wheel's controls. The words are this site's own trade, not a car's. */
-const controls = (ctx: CanvasRenderingContext2D) => {
+export const controls = (ctx: CanvasRenderingContext2D) => {
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -105,8 +105,6 @@ const controls = (ctx: CanvasRenderingContext2D) => {
 export const screen: Decal = (ctx, _w, _h, [x, y, r]) => {
   ctx.translate(x, y);
   ctx.scale(r, r);
-  controls(ctx);
-  ctx.translate(0, -0.33);
   ctx.fillStyle = "#0b0b0a";
   ctx.fillRect(-0.49, -0.245, 0.98, 0.49);
   ctx.save();
@@ -159,7 +157,7 @@ export const start: Decal = (ctx, _w, _h, [x, y, r]) => {
 export const DIAL_FROM = 135;
 export const DIAL_SWEEP = 270;
 
-/** Printed parts of the rev counter. The markers are solid, see dial.ts. */
+/** Printed parts of the rev counter. The markers are part of the model. */
 export const gauge: Decal = (ctx, _w, _h, [x, y, r]) => {
   ctx.translate(x, y);
   ctx.textAlign = "center";

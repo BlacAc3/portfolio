@@ -1,26 +1,27 @@
-import { useLayoutEffect, useRef } from "react";
-import { addSurface, type SurfaceOptions } from "./gl/engine";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { addSurface, setIdle, type SurfaceOptions } from "./gl/engine";
 import { useStyle } from "./style";
 
-/** Fills its parent with a material. Purely visual. */
-const Surface = ({ look }: { look: Omit<SurfaceOptions, "day"> }) => {
-  const { style } = useStyle();
+/** Fills its parent with a material. Purely visual. `idle` means something covers it: it keeps its picture but stops moving. */
+const Surface = ({ look, idle = false }: { look: Omit<SurfaceOptions, "light">; idle?: boolean }) => {
+  const { style, content } = useStyle();
   const ref = useRef<HTMLCanvasElement>(null);
+  const { light, panelFont } = content;
   useLayoutEffect(() => {
-    const day = style === "garden" ? 1 : 0;
     let remove = () => {};
     let gone = false;
     const add = () => {
-      if (!gone && ref.current) remove = addSurface(ref.current, { ...look, day });
+      if (!gone && ref.current) remove = addSurface(ref.current, { ...look, light });
     };
     // Lettering must be drawn in the real typeface, so wait for it.
-    if (look.decal) document.fonts.load('800 20px "Archivo"').then(() => document.fonts.load('600 20px "JetBrains Mono"')).then(add, add);
+    if (look.decal) Promise.allSettled([document.fonts.load(panelFont.replace("$", "20")), document.fonts.load('600 20px "JetBrains Mono"')]).then(add);
     else add();
     return () => {
       gone = true;
       remove();
     };
-  }, [look, style]);
+  }, [look, style, light, panelFont]);
+  useEffect(() => setIdle(ref.current, idle), [idle, look]);
   return <canvas ref={ref} className={`surface surface-${look.kind}`} aria-hidden="true" />;
 };
 

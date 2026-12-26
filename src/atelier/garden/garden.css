@@ -1,0 +1,265 @@
+/* The light mode: a veranda and a moss garden in the morning. Neutrals lean a
+   little green, so paper, wood, leather and moss sit in one light. */
+
+:root[data-theme="garden"] {
+  color-scheme: light;
+  --ground: #eef0e6;
+  --ink: #1d231d;
+  --mute: #535c50;
+  --line: #cdd2c2;
+  --detail: #8a5530;
+  --card: #f7f8f1;
+  --behind: #9ba38f;
+  --nav: rgb(243 245 236 / 0.88);
+  --red: #a5432f;
+  --action: #2f5540;
+  --on-action: #f7f8f1;
+  --seal: #a5432f;
+
+  --display: "Newsreader", Georgia, serif;
+  --accent: "Newsreader", Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --data: "IBM Plex Sans", system-ui, sans-serif;
+  --display-weight: 300;
+  --display-stretch: 100%;
+  --display-case: none;
+  --display-track: -0.026em;
+  --display-lead: 1.04;
+  --accent-size: 1em;
+  --h1: clamp(2.8rem, 5.6vw, 5.4rem);
+  --h2: clamp(2.2rem, 3.7vw, 3.4rem);
+  --leading: 1.75;
+  --pad: clamp(6.5rem, 14vw, 13rem);
+  --corner: 2px;
+  --soft: cubic-bezier(0.3, 0, 0.12, 1);
+  /* One sun, up and to the left: every shadow on the page falls the same way. */
+  --rest: 1px 2px 3px rgb(40 48 30 / 0.12), 6px 10px 26px rgb(40 48 30 / 0.12);
+  --lift: 2px 3px 5px rgb(40 48 30 / 0.12), 14px 22px 48px rgb(40 48 30 / 0.18);
+}
+
+[data-theme="garden"] em { font-weight: 300; color: var(--detail); }
+[data-theme="garden"] .btn { font-weight: 500; font-stretch: 100%; font-size: 0.9375rem; border-radius: 2px; }
+[data-theme="garden"] .btn-go { --seal: var(--on-action); --cut: var(--action); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 1px 2px 4px rgb(20 40 28 / 0.25); }
+[data-theme="garden"] .btn-go:hover { background: #274837; }
+[data-theme="garden"] .btn-line { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent); }
+[data-theme="garden"] .btn-line:hover { box-shadow: none; }
+[data-theme="garden"] .btn-big { min-height: 3.75rem; font-size: 1.0625rem; }
+[data-theme="garden"] .mark-lights { display: none; }
+[data-theme="garden"] .mark-seal { display: block; transform: rotate(-2deg); }
+[data-theme="garden"] .logo { font-weight: 400; font-size: 1.375rem; font-stretch: 100%; }
+[data-theme="garden"] .nav nav::before { box-shadow: 0 0 0 1px rgb(29 35 29 / 0.07), 4px 10px 34px rgb(40 48 30 / 0.12); }
+[data-theme="garden"] .switch label:has(:checked) { box-shadow: 0 1px 3px rgb(40 48 30 / 0.28); }
+[data-theme="garden"] .sheet.is-new { box-shadow: 0 0 80px rgb(40 48 30 / 0.4); }
+[data-theme="garden"] .sheet.is-new::before { width: 5px; background: linear-gradient(90deg, #fffef8, #cdd2c2); }
+[data-theme="garden"]::view-transition-old(root) { background: #050506; }
+[data-theme="garden"] .prop-hint { background: rgb(247 248 241 / 0.94); color: var(--ink); font-weight: 500; box-shadow: 0 1px 4px rgb(40 48 30 / 0.22); }
+[data-theme="garden"] .prop-keys :is(button, span) { background: var(--card); color: var(--ink); box-shadow: 0 1px 5px rgb(40 48 30 / 0.3); }
+[data-theme="garden"] .prop-keys :is(button:focus-visible, input:focus-visible + span) { outline-color: var(--ink); }
+
+/* Hero: a large quiet field of paper, everything low, the garden along the foot. */
+.g-hero { position: relative; display: grid; align-items: end; min-height: 100svh; padding: 7rem 0 calc(27svh + clamp(2rem, 5svh, 4rem)); isolation: isolate; overflow: hidden; }
+.g-hero > .surface { z-index: -1; }
+.g-hero-grid { position: relative; }
+.g-hero-text { max-width: 37rem; }
+.g-hero .lede { max-width: 38ch; margin-top: 1.4rem; }
+.g-path { position: absolute; right: 5%; bottom: 14%; width: min(29vw, 25rem); }
+.g-path .c-ink { fill: #20261f; opacity: 0.92; }
+.g-path .c-wash { fill: #20261f; opacity: 0.11; }
+.g-path .c-dry { fill: #e4e7da; }
+.c-pebble-shade { fill: rgb(40 48 30 / 0.3); filter: blur(1.6px); }
+.g-time { position: absolute; top: 6.6rem; right: max(1.5rem, (100vw - 77.5rem) / 2); display: flex; align-items: center; gap: 0.7rem; writing-mode: vertical-rl; font-size: 0.875rem; line-height: 1; color: var(--mute); }
+.g-time b { font: 400 1.25rem/1 var(--display); font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+
+/* Five names standing on one board. */
+.g-shelf { padding: var(--pad) 0 calc(var(--pad) * 0.8); }
+.g-shelf-head { max-width: 30rem; margin-left: 41.666%; }
+.g-tools { display: grid; grid-template-columns: 1.25fr 1fr 0.72fr 1.5fr 0.9fr; align-items: end; margin-top: clamp(4rem, 9vw, 8.5rem); padding: 0 1.75rem; }
+.g-tools { position: relative; z-index: 1; }
+.g-tools li { display: flex; flex-direction: column; gap: 0.35rem; }
+.g-tools strong { font: 300 clamp(1.7rem, 2.9vw, 2.75rem)/1 var(--display); letter-spacing: -0.025em; order: 1; margin-bottom: -0.13em; }
+.g-tools li:first-child strong { font-size: clamp(2.6rem, 5.2vw, 5rem); margin-bottom: -0.15em; }
+.g-tools li:nth-child(2) strong { font-size: clamp(2.1rem, 3.9vw, 3.7rem); }
+.g-tools span { font-size: 0.875rem; line-height: 1.4; color: var(--mute); }
+.g-board { position: relative; height: 1.9rem; border-radius: 2px; background: #dcbf95; overflow: clip; overflow-clip-margin: 60px; box-shadow: 2px 3px 4px rgb(40 48 30 / 0.24), 10px 24px 34px rgb(40 48 30 / 0.17); }
+.g-board .surface { border-radius: 2px; }
+
+/* Sliding screens. Each keeps its whole width and is only moved. */
+.g-services { padding: calc(var(--pad) * 0.5) 0 calc(var(--pad) * 0.6); }
+.g-screens { --edge: 4.75rem; --wide: min(88rem, 100vw - 3rem); --open: calc(var(--wide) - (var(--n) - 1) * var(--edge)); position: relative; width: var(--wide); height: clamp(33rem, 100svh - 9.5rem, 46rem); margin: 3rem auto 0; overflow: clip; border-radius: var(--corner); box-shadow: var(--lift); touch-action: pan-y; }
+.g-screen { position: absolute; inset: 0 auto 0 0; z-index: var(--i); display: flex; width: var(--open); background: var(--card); transform: translateX(calc(var(--i) * var(--edge) + var(--after) * (var(--open) - var(--edge)))); transition: transform 0.95s var(--soft); }
+.g-screen::before { content: ""; position: absolute; inset: 0 100% 0 auto; width: 1.5rem; background: linear-gradient(270deg, rgb(24 30 16 / 0.32), rgb(24 30 16 / 0.09) 40%, transparent); pointer-events: none; }
+.g-screen:first-child::before { display: none; }
+.g-edge { position: relative; flex: none; width: var(--edge); background: #dcbf95; box-shadow: 1px 0 0 rgb(70 42 18 / 0.35), 3px 0 7px rgb(40 48 30 / 0.2); z-index: 2; }
+.g-edge h3, .g-edge button { position: absolute; inset: 0; }
+.g-edge button { width: 100%; padding: 1.6rem 0; border: 0; background: none; cursor: pointer; color: var(--ink); font: 400 1.4375rem/1 var(--display); letter-spacing: -0.01em; text-transform: none; }
+.g-edge button span { position: absolute; top: 1.7rem; left: 50%; writing-mode: vertical-rl; white-space: nowrap; translate: -50% 0; transition: translate 0.5s var(--settle); }
+.g-edge button:focus-visible { outline: 2px solid var(--ink); outline-offset: -7px; }
+/* A finger pull cut into the wood, as on a sliding door. */
+.g-edge button::after { content: ""; position: absolute; left: 50%; bottom: 2.2rem; width: 1.15rem; height: 3.5rem; translate: -50% 0; border-radius: 99px; background: linear-gradient(100deg, #6d4523, #a77444 60%, #bf8d58); box-shadow: inset 2px 3px 4px rgb(48 24 6 / 0.62), inset -1px -1px 1px rgb(255 232 190 / 0.45), 1px 1px 0 rgb(255 240 212 / 0.55); transition: opacity 0.4s; }
+.g-screen.is-open .g-edge button { cursor: default; }
+.g-screen.is-open .g-edge button::after { opacity: 0.45; }
+@media (hover: hover) { .g-screen:not(.is-open) .g-edge button:hover span { translate: -50% 0.5rem; } }
+.g-screen-body { flex: 1; display: grid; grid-template-columns: minmax(19rem, 0.62fr) 1fr; }
+.g-slip { display: flex; flex-direction: column; padding: clamp(1.75rem, 2.6vw, 2.75rem); background: var(--card); }
+.g-screen-title { font: 300 clamp(2.4rem, 3.9vw, 3.9rem)/1 var(--display); letter-spacing: -0.03em; }
+.g-screen-line { margin-top: 0.9rem; max-width: 26ch; font: italic 300 1.25rem/1.4 var(--display); color: var(--detail); }
+.g-slip .plate-notes { display: grid; grid-template-columns: 1fr; gap: 0; margin: auto 0 1.9rem; }
+.g-slip .plate-notes li { padding: 0.85rem 0; border-top: 1px solid var(--line); }
+.g-slip .plate-notes li::before { inset: 0.95rem auto 0.95rem -1rem; width: 2px; background: var(--action); }
+.g-slip .plate-notes strong { font: 400 1.25rem/1.25 var(--display); }
+.g-slip .plate-notes li[data-lit] strong { color: var(--action); }
+.g-slip .plate-notes span { font-size: 0.9375rem; color: var(--mute); }
+.g-slip .btn { align-self: start; }
+.g-stage { position: relative; overflow: hidden; background: #a9ad90; box-shadow: inset 1px 0 0 rgb(40 48 30 / 0.14); }
+.g-stage:has(.surface-hide) { background: #b17a4b; }
+.g-stage:has(.surface-moss) { background: #56683a; }
+.g-stage:has(.surface-hinoki) { background: #dcbf95; }
+.g-stage:has(.surface-sand) { background: #cfcfc0; }
+@media (max-width: 960px) {
+  .g-screens { width: min(40rem, 100% - 1.5rem); height: auto; overflow: visible; box-shadow: none; }
+  .g-screen { position: relative; flex-direction: column; width: 100%; margin-bottom: 3.5rem; transform: none; box-shadow: var(--rest); }
+  .g-screen::before { display: none; }
+  .g-edge { width: 100%; height: 3.5rem; box-shadow: 0 1px 0 rgb(70 42 18 / 0.35), 0 3px 7px rgb(40 48 30 / 0.2); }
+  .g-edge h3 { display: flex; align-items: center; padding: 0 1.25rem; font-size: 1.625rem; font-weight: 400; }
+  .g-screen-body { display: flex; flex-direction: column-reverse; }
+  .g-stage { height: min(94vw, 27rem); }
+  .g-slip { padding: 1.4rem 1.25rem 1.6rem; }
+  .g-screen-title { display: none; }
+  .g-screen-line { margin: 0 0 1.4rem; max-width: none; }
+}
+
+/* Pieces, hung like scrolls: uneven pairs, picture above, words below. */
+.g-work { padding: var(--pad) 0; }
+.g-work-head { max-width: 30rem; margin-bottom: 4.5rem; }
+.g-work > .wrap > .btn { margin-top: 4.5rem; }
+[data-theme="garden"] .cards { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(3.5rem, 7vw, 6.5rem) clamp(1.5rem, 4vw, 3.5rem); }
+[data-theme="garden"] .cards > li { margin: 0; grid-column: span 7; }
+[data-theme="garden"] .cards > li:nth-child(4n + 2), [data-theme="garden"] .cards > li:nth-child(4n + 3) { grid-column: span 5; }
+[data-theme="garden"] .cards > li:nth-child(4n + 2) { margin-top: 9rem; }
+[data-theme="garden"] .cards > li:nth-child(4n) { margin-top: 5rem; }
+[data-theme="garden"] .card { display: flex; flex-direction: column-reverse; background: none; box-shadow: none; }
+[data-theme="garden"] .card::before { display: none; }
+[data-theme="garden"] .card-text { padding: 1.5rem 0 0; }
+[data-theme="garden"] .card h3 { font-weight: 400; font-size: clamp(1.5rem, 2.1vw, 1.95rem); line-height: 1.15; }
+[data-theme="garden"] .card-text > p { max-width: 56ch; }
+[data-theme="garden"] .card-panel { aspect-ratio: 4 / 3; border-radius: var(--corner); box-shadow: var(--rest); transition: box-shadow 0.6s, transform 0.9s var(--settle); }
+[data-theme="garden"] .cards > li:nth-child(4n + 2) .card-panel, [data-theme="garden"] .cards > li:nth-child(4n + 3) .card-panel { aspect-ratio: 4 / 5; }
+[data-theme="garden"] .card-go { top: 1rem; bottom: auto; border-radius: 2px; box-shadow: 0 1px 4px rgb(40 48 30 / 0.2); }
+[data-theme="garden"] .card-short { font-size: clamp(3rem, 6vw, 5.4rem); }
+@media (hover: hover) {
+  [data-theme="garden"] a.card:hover { transform: none; box-shadow: none; }
+  [data-theme="garden"] a.card:hover .card-panel { transform: translateY(-5px); box-shadow: var(--lift); }
+}
+@media (max-width: 760px) {
+  [data-theme="garden"] .cards > li:nth-child(n) { grid-column: 1 / -1; margin: 0; }
+  [data-theme="garden"] .cards > li:nth-child(n) .card-panel { aspect-ratio: 4 / 3; }
+}
+
+/* One column, set off to the right, with room around it. */
+.g-offset { display: grid; }
+.g-offset > * { width: 100%; max-width: 41rem; margin-left: 41.666%; justify-self: start; }
+.g-offset > :is(.title, h2) { max-width: 58.333%; }
+.g-art { padding: 0 0 var(--pad); }
+.g-art ul { margin-top: 3.5rem; }
+.g-art li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.5rem 1.5rem; align-items: baseline; padding: 1.6rem 0; border-top: 1px solid var(--line); }
+.g-art h3 { font-size: 1.75rem; font-weight: 400; line-height: 1.15; }
+.g-art li p { color: var(--mute); }
+.g-offset > .btn { width: fit-content; margin-top: 1.5rem; }
+.g-faq { padding: 0 0 var(--pad); }
+.g-questions { margin-top: 2.5rem; }
+[data-theme="garden"] summary { grid-template-columns: minmax(0, 1fr) 1.2rem; min-height: 5.25rem; font: 400 1.5rem/1.3 var(--display); }
+[data-theme="garden"] details p { padding-left: 0; }
+@media (max-width: 860px) {
+  .g-shelf-head, .g-offset > * { margin-left: 0; }
+  .g-offset > :is(.title, h2), .g-offset > * { max-width: none; }
+  .g-art li { grid-template-columns: 1fr; }
+}
+
+/* Closing: a bell under the eaves, the boards, the moss. */
+.g-closing { position: relative; }
+.g-closing-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 3rem; align-items: end; border-top: 0; }
+.g-bell { position: relative; align-self: start; height: clamp(24rem, 46vw, 37rem); }
+.g-closing-text { padding-bottom: 3rem; }
+.g-closing h2 { font-size: clamp(2.7rem, 5.2vw, 5rem); }
+[data-theme="garden"] .closing-foot { margin-top: 4rem; padding-bottom: 2.5rem; }
+.g-veranda { position: relative; height: clamp(11rem, 25vw, 20rem); background: #dcbf95; }
+
+/* Work: a path down the page with pieces on alternate sides. */
+.g-walk { padding: 11rem 0 var(--pad); }
+.g-walk-head { max-width: 34rem; margin-bottom: 6rem; }
+.g-walk-head h1 { font-size: var(--h1); }
+.g-walk-way { position: relative; }
+.g-trail { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.g-trail .c-ink { fill: #20261f; opacity: 0.9; }
+.g-trail .c-wash { fill: #20261f; opacity: 0.09; }
+.g-walk-way .cards { position: relative; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6rem 17%; padding: 5rem 0 7rem; }
+.g-walk-way .cards > li:nth-child(n) { grid-column: 1; margin: 0; }
+.g-walk-way .cards > li:nth-child(even) { grid-column: 2; margin-top: 6rem; }
+.g-walk-way .cards > li:nth-child(2) { margin-top: -9rem; }
+.g-walk-way .cards > li:nth-child(n) .card-panel { aspect-ratio: 5 / 4; }
+.g-walk-way .cards > li:nth-child(3n) .card-panel { aspect-ratio: 4 / 5; }
+@media (max-width: 860px) {
+  .g-walk { padding-top: 8rem; }
+  .g-walk-head { margin-bottom: 3rem; }
+  .g-trail { display: none; }
+  .g-walk-way .cards { display: grid; grid-template-columns: 1fr; gap: 4rem; padding: 0; }
+  .g-walk-way .cards > li:nth-child(n) { grid-column: 1; margin: 0; }
+  .g-walk-way .cards > li:nth-child(n) .card-panel { aspect-ratio: 4 / 3; }
+}
+
+/* About: a portrait in an alcove, then the story beside a line of stones. */
+.g-about { padding: 9rem 0 var(--pad); }
+.g-about-grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2.5rem, 7vw, 7rem); align-items: end; }
+.g-alcove { position: relative; padding: 1.35rem; background: #dcbf95; box-shadow: var(--lift); }
+.g-alcove img { position: relative; width: 100%; aspect-ratio: 3 / 5; object-fit: cover; object-position: 46% 40%; box-shadow: 0 0 0 1px rgb(60 36 14 / 0.4), -2px -3px 6px rgb(50 28 8 / 0.3); }
+.g-spec { display: flex; flex-wrap: wrap; gap: 1.5rem 3.5rem; margin-top: 3.5rem; }
+.g-spec div { display: flex; flex-direction: column-reverse; }
+.g-spec dd { font: 300 3rem/1.1 var(--display); font-variant-numeric: lining-nums; }
+.g-spec dt { font-size: 0.9375rem; color: var(--mute); }
+.g-story { display: grid; grid-template-columns: clamp(11rem, 24vw, 20rem) minmax(0, 1fr); gap: clamp(2rem, 8vw, 8rem); margin-top: var(--pad); }
+.g-stones { position: relative; border-radius: var(--corner); overflow: hidden; background: #56683a; box-shadow: var(--rest); }
+.g-story ol { display: grid; grid-auto-rows: 1fr; }
+.g-story li { display: flex; flex-direction: column; justify-content: center; min-height: min(34rem, 72vh); padding: 2.5rem 0; }
+.g-stop { margin-bottom: 0.9rem; color: var(--detail); font: italic 300 1.25rem/1.3 var(--display); }
+.g-story h2 { font-size: clamp(1.9rem, 3.2vw, 2.9rem); }
+@media (max-width: 860px) {
+  .g-about { padding-top: 7rem; }
+  .g-about-grid { grid-template-columns: 1fr; }
+  .g-alcove { order: 1; max-width: 24rem; }
+  .g-alcove img { aspect-ratio: 4 / 5; }
+  .g-story { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1.4rem; }
+  .g-story li { min-height: 0; }
+  .g-closing-grid { grid-template-columns: 1fr; }
+  .g-bell { height: 24rem; order: 1; }
+  .g-closing-text { padding-bottom: 0; }
+}
+
+@media (max-width: 860px) {
+  .g-hero { padding: 7rem 0 calc(27svh + 2rem); }
+  .g-hero-grid { display: flex; flex-direction: column; gap: 2rem; }
+  .g-path { position: static; align-self: flex-end; width: min(52vw, 15rem); max-width: none; margin: 0; }
+  .g-hero h1 { font-size: clamp(2.6rem, 11.5vw, 4rem); }
+  .g-time { right: auto; left: 1.5rem; top: 6rem; }
+}
+@media (max-width: 700px) {
+  .g-tools { grid-template-columns: 1fr; padding: 0 1rem; margin-top: 3rem; }
+  .g-tools li { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+  .g-tools li:last-child { border: 0; }
+  .g-tools strong { order: 0; margin: 0 !important; }
+  .g-tools span { text-align: right; }
+}
+
+/* Arriving: plain paper, then the morning comes up through the leaves. */
+.dawn { position: fixed; inset: 0; z-index: 100; display: grid; place-items: end center; background: var(--ground); transition: opacity 1.5s cubic-bezier(0.4, 0, 0.3, 1); }
+.dawn.is-leaving { opacity: 0; pointer-events: none; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The pieces are pictures of materials in daylight: they rise a little, and that is all. */
+    .g-work .card-panel, .g-walk .card-panel { animation: g-rise both linear; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+    @keyframes g-rise { from { opacity: 0.2; translate: 0 2.5rem; } }
+    .g-tools li { animation: g-stand both linear; animation-timeline: view(); animation-range: entry 0% cover calc(14% + var(--k, 0) * 3%); }
+    .g-tools li:nth-child(2) { --k: 1; } .g-tools li:nth-child(3) { --k: 2; } .g-tools li:nth-child(4) { --k: 3; } .g-tools li:nth-child(5) { --k: 4; }
+    @keyframes g-stand { from { opacity: 0; translate: 0 -1rem; } }
+  }
+}

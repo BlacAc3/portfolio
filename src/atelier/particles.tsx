@@ -3,7 +3,7 @@ import { onFrame, reducedMotion, wake } from "./loop";
 import { useStyle } from "./style";
 
 /**
- * Sparks (pit lane) or petals (garden). Both answer to the same calls, so the
+ * Sparks (pit lane) or leaves (garden). Both answer to the same calls, so the
  * page does not need to know which one is showing.
  */
 interface Contact {
@@ -194,7 +194,7 @@ const sparks = () => {
 
 /** Which edge sparks fly along: the side of the screen the cursor, or last touch, is on. */
 let side = 1;
-for (const type of ["pointermove", "pointerdown"] as const)
+for (const type of ["pointermove", "pointerdown", "wheel"] as const)
   window.addEventListener(type, (e) => (side = e.clientX < innerWidth / 2 ? -1 : 1), { passive: true });
 
 /**
@@ -222,8 +222,8 @@ const scraper = () => {
       return speed > 1;
     }
     way = velocity < 0 ? -1 : 1;
-    // Reading pace is silent; any proper scroll sparks, harder the faster it goes.
-    if (speed < 180) return true;
+    // Creeping is silent; any proper scroll sparks, harder the faster it goes.
+    if (speed < 110) return true;
     const push = Math.min(1, speed / 2400);
     left -= dt;
     if (left <= 0) {
@@ -243,32 +243,45 @@ const scraper = () => {
   };
 };
 
-interface Petal {
+interface Leaf {
   x: number;
   y: number;
+  /** Nearness: near ones are larger, faster and softer. */
   z: number;
   phase: number;
   spin: number;
-  tilt: number;
+  roll: number;
   turn: number;
   gust: number;
+  curl: number;
+  hue: number;
 }
 
-const petals = () => {
-  const make = (y = Math.random() * innerHeight): Petal => ({
+/** Face and paler back of a young, a grown and a turning leaf. */
+const GREENS = [
+  ["#7f9a44", "#5f7d33", "#b9c78c"],
+  ["#5d7a3a", "#42602d", "#9fb07f"],
+  ["#a8a04a", "#868038", "#cfc993"],
+];
+
+/** A few bamboo leaves on the same breeze that moves the shadows. */
+const leaves = () => {
+  const make = (y = Math.random() * innerHeight): Leaf => ({
     x: Math.random() * innerWidth,
     y,
-    z: 0.55 + Math.random() * 0.75,
+    z: 0.6 + Math.random() * 0.75,
     phase: Math.random() * 7,
     spin: Math.random() * 6.3,
-    tilt: Math.random() * 6.3,
-    turn: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.5),
+    roll: Math.random() * 6.3,
+    turn: (Math.random() < 0.5 ? -1 : 1) * (0.15 + Math.random() * 0.35),
     gust: 0,
+    curl: (Math.random() - 0.5) * 0.5,
+    hue: Math.random() < 0.55 ? 0 : Math.random() < 0.75 ? 1 : 2,
   });
-  const all = Array.from({ length: innerWidth < 720 ? 5 : 9 }, () => make());
+  const all = Array.from({ length: innerWidth < 720 ? 2 : 4 }, () => make());
   return {
     emit(c: Contact) {
-      // A landing sheet moves the air: nearby petals lift and drift away.
+      // A landing sheet moves the air: leaves nearby lift and drift away.
       for (const p of all) {
         const d = Math.hypot(p.x - c.x, p.y - c.y);
         p.gust += Math.cos(c.dir) * c.count * 3 * Math.exp(-d / 420);
@@ -278,41 +291,52 @@ const petals = () => {
       for (const p of all) {
         const t = now / 1000 + p.phase;
         p.gust *= Math.exp(-dt * 1.1);
-        const sway = Math.sin(t * 0.9) * 26 + Math.sin(t * 0.37) * 18;
-        p.x += (sway + p.gust - 9) * dt * p.z;
-        p.y += (34 + 12 * Math.cos(t * 1.8) - Math.abs(p.gust) * 0.25) * dt * p.z - scrolled * 0.35 * p.z;
+        // It slides along its own length, first one way and then the other, as flat leaves do.
+        const sway = Math.sin(t * 0.8) * 42 + Math.sin(t * 0.31) * 20;
+        p.x += (sway + p.gust + 10) * dt * p.z;
+        p.y += (25 + 15 * Math.abs(Math.cos(t * 0.8)) - Math.abs(p.gust) * 0.25) * dt * p.z - scrolled * 0.35 * p.z;
         p.spin += p.turn * dt;
-        p.tilt += dt * (0.8 + Math.abs(p.gust) * 0.01);
-        if (p.y > innerHeight + 30) Object.assign(p, make(-30));
-        if (p.y < -40) p.y = innerHeight + 20;
-        if (p.x < -40) p.x = innerWidth + 30;
-        if (p.x > innerWidth + 40) p.x = -30;
-        const s = 11 * p.z;
-        const face = Math.cos(p.tilt);
+        p.roll += dt * (0.55 + Math.abs(p.gust) * 0.01);
+        if (p.y > innerHeight + 50) Object.assign(p, make(-40));
+        if (p.y < -60) p.y = innerHeight + 40;
+        if (p.x < -60) p.x = innerWidth + 50;
+        if (p.x > innerWidth + 60) p.x = -50;
+        const L = 27 * p.z;
+        const face = Math.cos(p.roll);
+        const w = L * 0.17 * Math.max(Math.abs(face), 0.14);
+        const bend = L * (p.curl + 0.12 * Math.sin(t * 0.8));
+        const [mid, edge, back] = GREENS[p.hue];
         ctx.save();
         ctx.translate(p.x, p.y);
-        ctx.rotate(p.spin + sway * 0.012);
-        ctx.scale(Math.max(Math.abs(face), 0.12), 1);
-        const g = ctx.createLinearGradient(0, -s, 0, s);
-        const back = face < 0;
-        g.addColorStop(0, back ? "#f1dcd8" : "#f8e8e4");
-        g.addColorStop(1, back ? "#d9a9a6" : "#e6bbb7");
-        ctx.fillStyle = g;
-        ctx.globalAlpha = 0.92;
+        ctx.rotate(p.spin + sway * 0.009);
+        const half = (s: number) => {
+          ctx.beginPath();
+          ctx.moveTo(-L, 0);
+          ctx.bezierCurveTo(-L * 0.5, bend * 0.5 + s * w * 1.25, L * 0.25, bend + s * w * 1.05, L, bend * 0.3);
+          ctx.bezierCurveTo(L * 0.25, bend, -L * 0.5, bend * 0.5, -L, 0);
+          ctx.fill();
+        };
+        // The two halves of the blade meet at the rib and catch the light differently.
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = face < 0 ? back : mid;
+        half(-1);
+        ctx.fillStyle = face < 0 ? mid : edge;
+        half(1);
+        ctx.strokeStyle = face < 0 ? edge : back;
+        ctx.globalAlpha = 0.7;
+        ctx.lineWidth = 0.55 * p.z;
         ctx.beginPath();
-        ctx.moveTo(0, s);
-        ctx.bezierCurveTo(-s * 0.95, s * 0.35, -s * 0.8, -s * 0.8, -s * 0.18, -s);
-        ctx.lineTo(0, -s * 0.72);
-        ctx.lineTo(s * 0.18, -s);
-        ctx.bezierCurveTo(s * 0.8, -s * 0.8, s * 0.95, s * 0.35, 0, s);
-        ctx.fill();
-        ctx.globalAlpha = 0.3;
-        ctx.strokeStyle = "#a86f70";
-        ctx.lineWidth = 0.6;
-        ctx.beginPath();
-        ctx.moveTo(0, s * 0.9);
-        ctx.quadraticCurveTo(s * 0.12, 0, 0, -s * 0.5);
+        ctx.moveTo(-L * 1.12, -L * 0.03);
+        ctx.quadraticCurveTo(0, bend * 0.9, L * 0.94, bend * 0.32);
         ctx.stroke();
+        // Long parallel veins, barely there.
+        ctx.globalAlpha = 0.2;
+        for (const s of [-0.5, 0.5]) {
+          ctx.beginPath();
+          ctx.moveTo(-L * 0.85, 0);
+          ctx.bezierCurveTo(-L * 0.4, bend * 0.5 + s * w * 1.1, L * 0.3, bend + s * w * 0.9, L * 0.85, bend * 0.4);
+          ctx.stroke();
+        }
         ctx.restore();
       }
       return true;
@@ -327,7 +351,7 @@ const Particles = () => {
     if (reducedMotion()) return;
     const canvas = ref.current!;
     const ctx = canvas.getContext("2d")!;
-    const kind = style === "garden" ? petals() : sparks();
+    const kind = style === "garden" ? leaves() : sparks();
     emit = kind.emit;
     const size = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2);

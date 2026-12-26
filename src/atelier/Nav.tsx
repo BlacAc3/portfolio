@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { STYLES, type Style } from "./content";
 import Mark from "./Mark";
 import { useStyle } from "./style";
+import { click, knock, setSound, soundOn } from "./three/sound";
 
 const LINKS = [
   { to: "/", label: "Home" },
@@ -14,15 +15,37 @@ const StyleSwitch = () => {
   const { style, setStyle } = useStyle();
   return (
     <fieldset className="switch">
-      <legend className="sr-only">Site style</legend>
-      {(Object.keys(STYLES) as Style[]).map((s) => (
+      <legend className="sr-only">Colour mode</legend>
+      {(["garden", "pitlane"] as Style[]).map((s) => (
         <label key={s} className={`switch-${s}`}>
           <input type="radio" name="style" value={s} checked={style === s} onChange={() => setStyle(s)} />
-          <i aria-hidden="true" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {s === "garden" ? <path d="M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9ZM12 2v2.200M12 19.800V22M2 12h2.200M19.800 12H22M4.930 4.930l1.560 1.560M17.510 17.510l1.560 1.560M4.930 19.070l1.560-1.560M17.510 6.490l1.560-1.560" /> : <path d="M20.200 14.400A8.600 8.600 0 0 1 9.600 3.800a8.600 8.600 0 1 0 10.600 10.600Z" />}
+          </svg>
           <span>{STYLES[s].name}</span>
         </label>
       ))}
     </fieldset>
+  );
+};
+
+/** The objects' mechanical sounds: off until asked for. */
+const SoundSwitch = () => {
+  const { style } = useStyle();
+  const [on, set] = useState(soundOn);
+  const flip = () => {
+    setSound(!on);
+    set(!on);
+    if (!on) (style === "garden" ? knock : click)(0.6);
+  };
+  return (
+    <button type="button" className="sound" aria-pressed={on} aria-label="Sound" onClick={flip}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4Z" fill="currentColor" />
+        {on ? <path d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" /> : <path d="m15.4 9.6 4.8 4.8m0-4.8-4.8 4.8" />}
+      </svg>
+      <span aria-hidden="true">{on ? "Sound on" : "Sound off"}</span>
+    </button>
   );
 };
 
@@ -74,6 +97,9 @@ const Nav = () => {
               </Link>
             </li>
           ))}
+          <li>
+            <SoundSwitch />
+          </li>
           <li className="nav-dot" aria-hidden="true" style={{ opacity: dot === null ? 0 : 1, transform: `translateX(${dot ?? 0}px)` }} />
         </ul>
         <StyleSwitch />

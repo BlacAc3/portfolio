@@ -3,12 +3,11 @@ import { beside, even, LOOP, REACH, SHIFT, spread as smooth } from "./line";
 import { onFrame, reducedMotion, wake } from "./loop";
 import { strike } from "./particles";
 import { BRAKES, drive, onGrid, SPIN, survey, type Point } from "./race";
-import { useStyle } from "./style";
 
 
-const N = 420;
+export const N = 420;
 
-const sample = () => {
+export const sample = () => {
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", LOOP);
   const length = path.getTotalLength();
@@ -17,28 +16,6 @@ const sample = () => {
   const line = Math.round((66 / length) * N);
   const at = (i: number) => pts[(((i + line) % N) + N) % N];
   return { length, at };
-};
-
-/** One loaded brush, once round and over its own start, running dry at the end. */
-const brush = (at: (i: number) => DOMPoint, spread: number, from: number, to: number, side = 0) => {
-  const left: string[] = [];
-  const back: string[] = [];
-  const count = Math.round((to - from) * 300);
-  for (let i = 0; i <= count; i++) {
-    const t = from + ((to - from) * i) / count;
-    const k = Math.round(t * N);
-    const p = at(k);
-    const q = at(k + 2);
-    const l = Math.hypot(q.x - p.x, q.y - p.y) || 1;
-    const n = [-(q.y - p.y) / l, (q.x - p.x) / l];
-    const ends = Math.min(1, 0.45 + i * 0.12) * Math.min(1, 0.3 + (count - i) * 0.1);
-    const w = spread * (0.86 + 0.2 * Math.sin(t * 8 + 0.6) + 0.1 * Math.sin(t * 21)) * ends;
-    const rough = (s: number) => (Math.sin(i * 1.7 + s) + Math.sin(i * 0.61 + s * 3)) * spread * 0.035;
-    const put = (d: number) => `${(p.x + n[0] * d).toFixed(1)} ${(p.y + n[1] * d).toFixed(1)}`;
-    left.push(put(side + w + rough(1)));
-    back.unshift(put(side - w - rough(4)));
-  }
-  return `M${left.join("L")}L${back.join("L")}Z`;
 };
 
 const trail = (points: Point[], a: number, b: number) =>
@@ -67,21 +44,6 @@ const bendOf = (points: Point[], i: number) => {
 };
 
 const seconds = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, "0")}`;
-
-export const LagosTime = () => {
-  const fmt = useMemo(() => new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "2-digit", minute: "2-digit" }), []);
-  const [now, setNow] = useState(() => fmt.format(new Date()));
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(fmt.format(new Date())), 20_000);
-    return () => clearInterval(id);
-  }, [fmt]);
-  return (
-    <p className="lap">
-      <span>In Lagos it is</span>
-      <b>{now}</b>
-    </p>
-  );
-};
 
 const BEST = "atelier-best-lap-2";
 
@@ -331,8 +293,9 @@ const Circuit = ({ started }: { started: boolean }) => {
       const hard = car.braking && car.speed > 70;
       if (!calm && laid > 0.035 && (event.off || sliding || (hard && Math.random() < 0.5))) {
         laid = 0;
-        const m = svg.current!.getScreenCTM()!;
-        strike({ x: p.x * m.a + m.e, y: p.y * m.d + m.f, dir: p.a + Math.PI, spread: event.off ? 1.4 : 0.5, speed: event.off ? 420 : 260, count: event.off ? 18 : 2 });
+        // Gone for a moment while the style changes.
+        const m = svg.current?.getScreenCTM();
+        if (m) strike({ x: p.x * m.a + m.e, y: p.y * m.d + m.f, dir: p.a + Math.PI, spread: event.off ? 1.4 : 0.5, speed: event.off ? 420 : 260, count: event.off ? 18 : 2 });
       }
       return true;
     });
@@ -342,7 +305,6 @@ const Circuit = ({ started }: { started: boolean }) => {
       window.removeEventListener("keyup", up);
       stop();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [started, loop, track]);
 
   return (
@@ -420,83 +382,4 @@ const Circuit = ({ started }: { started: boolean }) => {
   );
 };
 
-/** The garden's path: one brush stroke, and a stone that walks it slowly. */
-const Path = ({ started }: { started: boolean }) => {
-  const svg = useRef<SVGSVGElement>(null);
-  const dot = useRef<SVGGElement>(null);
-  const loop = useMemo(sample, []);
-  const art = useMemo(
-    () => ({
-      ink: brush(loop.at, 6.4, 0, 1.015),
-      wash: brush(loop.at, 11, 0.01, 0.99),
-      // Hairs that ran out of ink and let the paper through.
-      dry: [
-        [0.55, 0.78, -2.6, 0.45],
-        [0.62, 0.99, 1.4, 0.6],
-        [0.7, 0.94, 3.6, 0.5],
-        [0.76, 1.005, -0.6, 0.45],
-        [0.83, 1.01, -3.4, 0.7],
-      ].map(([a, b, side, w]) => brush(loop.at, w, a, b, side)),
-    }),
-    [loop],
-  );
-
-  useEffect(() => {
-    if (!started) return;
-    let t = 0;
-    let seen = true;
-    const place = () => {
-      const f = t * N;
-      const p = loop.at(Math.floor(f));
-      const q = loop.at(Math.floor(f) + 1);
-      const k = f % 1;
-      dot.current?.setAttribute("transform", `translate(${(p.x + (q.x - p.x) * k).toFixed(2)} ${(p.y + (q.y - p.y) * k).toFixed(2)})`);
-    };
-    place();
-    if (reducedMotion()) return;
-    const io = new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
-      wake();
-    });
-    io.observe(svg.current!);
-    const stop = onFrame((_, dt) => {
-      if (!seen) return false;
-      t = (t + dt * 0.012) % 1;
-      place();
-      return true;
-    });
-    return () => {
-      io.disconnect();
-      stop();
-    };
-  }, [started, loop]);
-
-  return (
-    <svg
-      ref={svg}
-      className={`course ${started ? "is-drawn" : ""}`}
-      viewBox="20 40 570 370"
-      role="img"
-      aria-label="A garden path, drawn with one stroke of a brush"
-    >
-      <mask id="stroke-on" maskUnits="userSpaceOnUse" x="0" y="0" width="620" height="460">
-        <path className="c-reveal" d={LOOP} pathLength={1} />
-      </mask>
-      <g mask="url(#stroke-on)">
-        <path className="c-wash" d={art.wash} />
-        <path className="c-ink" d={art.ink} />
-        {art.dry.map((d) => (
-          <path key={d} className="c-dry" d={d} />
-        ))}
-      </g>
-      <g ref={dot}>
-        <circle className="c-stone" r="7" />
-      </g>
-    </svg>
-  );
-};
-
-const Course = ({ started }: { started: boolean }) =>
-  useStyle().style === "pitlane" ? <Circuit started={started} /> : <Path started={started} />;
-
-export default Course;
+export default Circuit;

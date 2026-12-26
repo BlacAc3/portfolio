@@ -14,7 +14,14 @@ const frame = (now: number) => {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
   let busy = false;
-  for (const part of parts) busy = part(now, dt) === true || busy;
+  for (const part of parts) {
+    // One part failing must not freeze the others.
+    try {
+      busy = part(now, dt) === true || busy;
+    } catch (error) {
+      reportError(error);
+    }
+  }
   if (busy) wake();
 };
 

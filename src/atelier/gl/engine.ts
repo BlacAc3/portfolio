@@ -1,6 +1,7 @@
 import { onFrame, reducedMotion, wake } from "../loop";
-import { bakeSource, LIGHT, VERT, type Kind } from "./shaders";
-import type { Solid } from "./solids";
+import { breeze, canopy, CANOPY } from "./breeze";
+import { VERT } from "./common";
+import { bakeSource, LIGHTS, type Kind, type Light } from "./shaders";
 
 /**
  * Draws every material on the page from a single hidden WebGL canvas, then
@@ -11,19 +12,18 @@ export interface SurfaceOptions {
   kind: Kind;
   /** Pixels per millimetre: how close up the material is seen. */
   scale: number;
-  /** What rests on the material, if anything. */
-  solid?: Solid;
-  /** Where it sits: centre and size, in CSS pixels. */
+  /** Where its decal sits: centre and size, in CSS pixels. */
   object?: (w: number, h: number) => [number, number, number];
   /** Height of the strip along the bottom: pixels, or a share of the height if below 1. */
   band?: number;
+  /** Wood only: the grain runs from side to side. */
+  across?: boolean;
   /** 1 presses the decal into the surface instead of painting it. */
   engrave?: number;
   decal?: (ctx: CanvasRenderingContext2D, w: number, h: number, object: [number, number, number]) => void;
   /** Draw it early even though it is hidden: it will slide in from the side. */
   eager?: boolean;
-  /** Daylight for pale themes. */
-  day: number;
+  light: Light;
 }
 
 interface Surface extends SurfaceOptions {
@@ -38,6 +38,8 @@ interface Surface extends SurfaceOptions {
   /** Rows baked so far; equals the height when finished. */
   row: number;
   near: boolean;
+  /** Covered by something else: keep the last picture. */
+  idle: boolean;
   last: string;
   angle: number;
 }
@@ -45,11 +47,19 @@ interface Surface extends SurfaceOptions {
 const surfaces = new Map<HTMLCanvasElement, Surface>();
 const programs = new Map<string, WebGLProgram>();
 const MAX_PIXELS = 2_400_000;
-const STRIP = 72;
+/** The garden is drawn finer where the machine looks able to. */
+const FINE = (navigator.hardwareConcurrency ?? 4) > 4 && innerWidth > 720 ? 4_500_000 : MAX_PIXELS;
+/** Rows baked in one frame: more while frames are quick, fewer when they are not. */
+let strip = 72;
 
 let gl: WebGL2RenderingContext | null = null;
 let view: HTMLCanvasElement | null = null;
 let tried = false;
+let leaves: WebGLTexture | null = null;
+
+/** Leaf shadows move this often each second; fewer if the machine cannot keep up. */
+let rate = 30;
+let slow = 0;
 
 const lamp = { x: 0.68, y: 0.3, tx: 0.68, ty: 0.3 };
 
@@ -63,6 +73,7 @@ const setup = () => {
   view.addEventListener("webglcontextlost", (e) => e.preventDefault());
   view.addEventListener("webglcontextrestored", () => {
     programs.clear();
+    leaves = null;
     gl!.bindVertexArray(gl!.createVertexArray());
     for (const s of surfaces.values()) {
       s.tex = [];
@@ -161,20 +172,19 @@ const prepare = (s: Surface) => {
   g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, art);
 };
 
-const keyOf = (s: Surface) => (s.solid ? `${s.kind} under ${s.solid.name}` : s.kind);
-const baker = (s: Surface) => program(keyOf(s), bakeSource(s.kind, s.solid));
+const baker = (s: Surface) => program(s.kind, bakeSource(s.kind));
 
 /** Bakes one strip. Returns true when it did work. */
 const bake = (s: Surface) => {
   const g = gl!;
   const p = baker(s);
-  if (!ready(p, keyOf(s))) return true;
+  if (!ready(p, s.kind)) return true;
   if (!s.fbo) prepare(s);
   const { width, height } = s.canvas;
   g.bindFramebuffer(g.FRAMEBUFFER, s.fbo);
   g.viewport(0, 0, width, height);
   g.enable(g.SCISSOR_TEST);
-  g.scissor(0, s.row, width, STRIP);
+  g.scissor(0, s.row, width, strip);
   g.useProgram(p);
   g.activeTexture(g.TEXTURE0);
   g.bindTexture(g.TEXTURE_2D, s.decalTex);
@@ -183,17 +193,29 @@ const bake = (s: Surface) => {
   g.uniform1f(u(p, "uS"), s.scale);
   g.uniform1f(u(p, "uBand"), (s.band ?? 0) < 1 ? (s.band ?? 0) * s.h : s.band!);
   g.uniform1f(u(p, "uEngrave"), s.engrave ?? 0);
+  g.uniform1f(u(p, "uAcross"), s.across ? 1 : 0);
   g.uniform3fv(u(p, "uObj"), s.object?.(s.w, s.h) ?? [0, 0, 0]);
   g.drawArrays(g.TRIANGLES, 0, 3);
   g.disable(g.SCISSOR_TEST);
-  s.row = Math.min(s.row + STRIP, height);
+  s.row = Math.min(s.row + strip, height);
   return true;
 };
 
-const light = (s: Surface, rect: DOMRect) => {
+const shade = () => {
+  if (leaves) return leaves;
   const g = gl!;
-  const p = program("light", LIGHT);
-  if (!ready(p, "light")) return false;
+  leaves = g.createTexture()!;
+  g.bindTexture(g.TEXTURE_2D, leaves);
+  g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, CANOPY, CANOPY, 0, g.RGBA, g.UNSIGNED_BYTE, canopy());
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+  return leaves;
+};
+
+const light = (s: Surface, rect: DOMRect, time: number) => {
+  const g = gl!;
+  const p = program(s.light, LIGHTS[s.light]);
+  if (!ready(p, s.light)) return false;
   const { width, height } = s.canvas;
   if (view!.width < width) view!.width = width;
   if (view!.height < height) view!.height = height;
@@ -205,13 +227,19 @@ const light = (s: Surface, rect: DOMRect) => {
     g.bindTexture(g.TEXTURE_2D, t);
     g.uniform1i(u(p, `t${i}`), i);
   });
+  if (s.light === "garden") {
+    g.activeTexture(g.TEXTURE3);
+    g.bindTexture(g.TEXTURE_2D, shade());
+    g.uniform1i(u(p, "uLeaves"), 3);
+    g.uniform1f(u(p, "uTime"), time);
+    g.uniform2f(u(p, "uAt"), rect.left, rect.top + scrollY);
+  }
   // The room stays still while sheets move through it.
   const ox = rect.left + rect.width / 2 - s.w / 2;
   const oy = rect.top + rect.height / 2 - s.h / 2;
   g.uniform2f(u(p, "uRes"), s.w, s.h);
   g.uniform1f(u(p, "uPx"), s.px);
   g.uniform1f(u(p, "uAng"), s.angle);
-  g.uniform1f(u(p, "uDay"), s.day);
   g.uniform1f(u(p, "uLampK"), 1);
   g.uniform1f(u(p, "uD"), Math.max(innerWidth, 700) * 0.95);
   g.uniform2f(u(p, "uEye"), innerWidth / 2 - ox, innerHeight / 2 - oy);
@@ -238,7 +266,7 @@ const measure = (s: Surface) => {
   const h = s.canvas.offsetHeight;
   if (!w || !h || (w === s.w && h === s.h)) return;
   const dpr = Math.min(devicePixelRatio || 1, 2);
-  const px = Math.max(1 / dpr, Math.sqrt((w * h) / MAX_PIXELS));
+  const px = Math.max(1 / dpr, Math.sqrt((w * h) / (s.light === "garden" ? FINE : MAX_PIXELS)));
   free(s);
   Object.assign(s, { w, h, px });
   s.canvas.width = Math.round(w / px);
@@ -262,7 +290,7 @@ window.addEventListener(
   { passive: true },
 );
 
-const tick = (_: number, dt: number) => {
+const tick = (now: number, dt: number) => {
   if (!surfaces.size || !setup() || gl!.isContextLost()) return false;
   const k = 1 - Math.exp(-dt * 7);
   lamp.x += (lamp.tx - lamp.x) * k;
@@ -276,29 +304,42 @@ const tick = (_: number, dt: number) => {
   // Start compiling early; bake what is on screen before what is coming.
   const open = seen.filter((s) => s.row < s.canvas.height);
   open.forEach(baker);
-  const next = open.find((s) => onScreen(rects[seen.indexOf(s)])) ?? open[0];
+  const next = open.find((s) => !s.idle && onScreen(rects[seen.indexOf(s)])) ?? open[0];
+  if (next && dt) strip = dt > 0.045 ? Math.max(48, strip >> 1) : Math.min(384, strip + 48);
   if (next) busy = bake(next) || busy;
   else {
     // Nothing to draw yet: let the browser compile what is further down, one at a time.
-    const later = [...surfaces.values()].find((o) => o.w && !o.near && !programs.has(keyOf(o)));
+    const later = [...surfaces.values()].find((o) => o.w && !o.near && !programs.has(o.kind));
     if (later && parallel()) {
-      const waiting = [...surfaces.values()].some((o) => programs.has(keyOf(o)) && !gl!.getProgramParameter(baker(o), parallel()!.COMPLETION_STATUS_KHR));
+      const waiting = [...surfaces.values()].some((o) => programs.has(o.kind) && !gl!.getProgramParameter(baker(o), parallel()!.COMPLETION_STATUS_KHR));
       if (!waiting) baker(later);
       busy = true;
     }
   }
 
+  const calm = reducedMotion();
+  const beat = calm ? 0 : Math.floor((now / 1000) * rate);
+  let breezy = false;
   seen.forEach((s, i) => {
     const r = rects[i];
-    if (s.row < s.canvas.height || !onScreen(r)) return;
-    const sig = [r.left, r.top, s.angle, lamp.x * innerWidth, lamp.y * innerHeight, innerWidth]
+    if (s.row < s.canvas.height || !onScreen(r) || (s.idle && s.last)) return;
+    if (s.light === "garden" && !calm) breezy = true;
+    const sig = [r.left, r.top, s.angle, lamp.x * innerWidth, lamp.y * innerHeight, innerWidth, s.light === "garden" ? beat : 0]
       .map((v, n) => v.toFixed(n === 2 ? 4 : 0))
       .join();
     if (sig === s.last) return;
-    if (light(s, r)) s.last = sig;
+    if (light(s, r, breeze(now))) s.last = sig;
     else busy = true;
   });
-  return busy;
+  if (breezy) {
+    // A run of long frames: let the leaves move in larger steps rather than make scrolling stutter.
+    slow = Math.max(0, slow + (dt > 0.042 ? 1 : -0.5));
+    if (slow > 45 && rate > 10) {
+      rate = rate === 30 ? 20 : 10;
+      slow = 0;
+    }
+  }
+  return busy || breezy;
 };
 onFrame(tick);
 
@@ -316,6 +357,7 @@ export const addSurface = (canvas: HTMLCanvasElement, options: SurfaceOptions) =
     decalTex: null,
     row: 0,
     near: false,
+    idle: false,
     last: "",
     angle: 0,
   };
@@ -330,6 +372,12 @@ export const addSurface = (canvas: HTMLCanvasElement, options: SurfaceOptions) =
     delete canvas.dataset.ready;
     surfaces.delete(canvas);
   };
+};
+
+export const setIdle = (canvas: Element | null, idle: boolean) => {
+  const s = surfaces.get(canvas as HTMLCanvasElement);
+  if (s) s.idle = idle;
+  wake();
 };
 
 /** Tells a surface how far its sheet is turned, so its shine turns with it. */
@@ -352,7 +400,7 @@ export const settled = (limit: number) =>
         return r.bottom > 0 && r.top < innerHeight;
       });
       here.forEach((s) => (s.near = true));
-      for (let i = 0; i < 10; i++) tick(0, 0);
+      for (let i = 0; i < 10; i++) tick(performance.now(), 0);
       if (!gl || performance.now() > end || here.every((s) => s.canvas.dataset.ready !== undefined)) done();
       else setTimeout(step, 4);
     };

@@ -87,6 +87,14 @@ Sparks come in bursts when something touches down, never as constant rain: when 
 
 Built like a watch, as the best hypercar instruments are ([SJX](https://watchesbysjx.com/2024/06/bugatti-tourbillon-hybrid-hypercar.html), for construction only). It idles, then holds launch revs. We found no published needle speed, so the movement is tuned by eye: quick to rise, slower to fall, a slight overshoot.
 
+## Objects you can handle
+
+- A 3D object with no visible cue reads as [a heavy still picture](https://medium.muz.li/how-3d-product-models-can-improve-ecommerce-ux-without-hurting-usability-3b9d16bbfa9f), so each one has a short hint and moves once on arrival. No strong study on drag hints was found; that part is a judgement.
+- [Free rotation can confuse](https://arxiv.org/pdf/2001.06737), so each object does one real job and only leans a little.
+- Anything dragged [needs a tap or click alternative](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements); keyboard support alone does not count.
+- [iPhones do not support web vibration](https://caniuse.com/vibration), so only Android gets it.
+- Modelling guides used: [blender-claude-skill](https://github.com/MartinRapcan/blender-claude-skill) and [blender-web-3d-skill](https://github.com/czlonkowski/blender-web-3d-skill), both MIT. The live Blender connector was avoided because of [reported security holes](https://nvd.nist.gov/vuln/detail/CVE-2026-10688).
+
 ## One palette
 
 Reviewed against the whole site, in OKLCH. The page's black used to lean blue while every object leaned warm; now both are warm.
@@ -137,9 +145,23 @@ Native scroll-driven CSS, which runs off the main thread ([InfoQ](https://infoq.
 - The brief asks for sheets that come **in from the side**, so ours do that, keeping the tilt, the settling and the visible edges.
 - Its art, wording, seal characters and petals are not used in either theme.
 
+## Light mode: the garden
+
+**[source]** is published; **[chosen]** is our own decision.
+
+- A [veranda](https://en.wikipedia.org/wiki/Engawa) is a strip of wooden floor between a room and its garden. **[source]** It is the hero, and returns in the footer.
+- **Hide.** Undyed vegetable-tanned leather is [left natural by many Japanese makers](https://en.knot-designs.com/blogs/knotmagazine/preserving-the-japanese-craft-of-vegetable-tanned-leather) and [deepens with light and handling](https://en.knot-designs.com/blogs/knotmagazine/the-attraction-of-tochigi-leather-beautifully-aged-for-a-leather-with-character). **[source]** So: smooth, tan, darker towards edges and seams.
+- **Hand stitching.** Holes [3.38 mm](https://www.tandyleather.com/products/japanese-pricking-iron) apart; one maker pairs [0.6 mm thread with 3.3 mm](https://leatherworker.net/forum/topic/81153-best-stitches-per-inch-and-thread-size-for-wallet-makeing). **[source]** Drawn at 3.38 mm. On the chest the thread is modelled, twisted, and each stitch sinks into its own hole; it is 0.74 mm thick there so that it still reads on a phone. **[chosen]**
+- **Hinoki** is [even blonde with pink highlights and tight, straight grain](https://nakamotoforestry.com/knowledge/sugi-hinoki-japan-principal-lumber-species/). **[source]** Rings 2.7 mm apart. **[chosen]** Objects are cut from a solid block of grain, so lines run along a board and rings show on its cut end.
+- **Leaf shadows.** Sun through gaps makes [soft round spots about 1/108 as wide as the distance to the gap](https://arxiv.org/pdf/1107.0820), with [blurred edges](https://informahealthcare.com/doi/full/10.1080/15502724.2024.2365691?src=exp-la). **[source]** Two canopies, near and far, give two softnesses.
+- **Leaves** [reflect most near 550 nm and let some light through](https://sites.bu.edu/cliveg/files/2023/10/leaf-optics-jacquemoud-ustin.pdf). **[source]** Yellow-green with light behind, deeper from the front.
+- **Colour.** The light mode uses the Khronos Neutral curve, which [keeps a material's own hue](https://www.khronos.org/news/cn/khronos-pbr-3d); a film curve [can shift orange-yellows](https://modelviewer.dev/examples/tone-mapping). **[source]** Measured in sunlight: hide `#b8814b` (palette `#b9804f`), hinoki `#dab98e` (`#dcbf95`), moss `#657542` (`#66793f`).
+- **The locking joint** is a simplified keyed scarf joint: the halves slide 0.14 of a unit until their tongues clear, then lift; the key fills that gap. **[chosen]**
+- Not found: a standard thickness for lattice bars. Ours are 3 mm at the model's scale. **[chosen]**
+
 ## Rules that follow
 
-1. One light position for the whole page, shared by every material.
+1. One light for the whole page in each mode, shared by every material and object.
 2. One real-world scale per section, so stitches, weave and grain agree with each other.
 3. Materials are drawn by code: no photos, no borrowed assets.
 4. Reduced motion: sheets change without sliding, no particles, lights skipped.
