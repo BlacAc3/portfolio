@@ -1,5 +1,5 @@
 import { gate as numbers } from "../gl/decals";
-import { click, tap } from "./sound";
+import { tap } from "./sound";
 import { clamp, Spring } from "./springs";
 import type { Act, Rig } from "./stage";
 import { print } from "./surfaces";
@@ -124,7 +124,6 @@ export const gate = (rig: Rig): Act => {
       const home_ = Math.hypot(want[0] - x.x, want[1] - y.x);
       if (!seated && !held && home_ < 0.02) {
         seated = true;
-        click(0.8);
         tap(10);
         rig.tell(String(gear));
       }
@@ -152,9 +151,7 @@ export const gate = (rig: Rig): Act => {
     move: (px, py) => {
       if (!held) return;
       const [ux, uy] = under(px, py);
-      const was = Math.abs(want[1]) > THROW * 0.8;
       want = [clamp(ux + grip[0], COLS[0], COLS[2]), clamp(uy + grip[1], -THROW, THROW)];
-      if (!was && Math.abs(want[1]) > THROW * 0.8) click(0.35);
     },
     up: (tap_) => {
       if (!held) {

@@ -1,4 +1,4 @@
-import { knock, tap } from "./sound";
+import { tap } from "./sound";
 import { Spring } from "./springs";
 import type { Act, Rig } from "./stage";
 
@@ -12,13 +12,13 @@ export const joint = (rig: Rig): Act => {
   const pull = new Spring(0, 7, 1);
   const part = new Spring(0, 5.5, 1);
   let state = 0;
-  let quiet = true;
+  let done = true;
   let hint = 0;
 
   const go = (next: number) => {
     if (next === state) return;
     state = next;
-    quiet = false;
+    done = false;
     rig.tell(["locked", "key", "apart"][state]);
     tap();
   };
@@ -35,10 +35,8 @@ export const joint = (rig: Rig): Act => {
       const partTo = state === 2 && pull.x > OUT * 0.8 ? 1 : 0;
       const a = pull.step(keyTo, dt);
       const b = part.step(partTo, dt);
-      if (!a && !b && !quiet && keyTo === (state ? OUT : 0) && partTo === (state === 2 ? 1 : 0)) {
-        quiet = true;
-        knock(state === 0 ? 0.6 : 0.4);
-      }
+      // At rest, but only once its last move is done.
+      if (!a && !b && keyTo === (state ? OUT : 0) && partTo === (state === 2 ? 1 : 0)) done = true;
       key.position.z = pull.x;
       // It also drops to the board once it is clear of the beam.
       const fall = Math.max(0, pull.x - 0.92) / (OUT - 0.92);
@@ -47,7 +45,7 @@ export const joint = (rig: Rig): Act => {
       const lift = Math.max(0, part.x - 0.35) / 0.65;
       right.position.x = SLIDE * along + 0.12 * lift;
       right.position.y = 0.62 * lift * lift * (3 - 2 * lift);
-      return a || b || hint > 0 || !quiet;
+      return a || b || hint > 0 || !done;
     },
     over: () => "pointer",
     down: () => true,

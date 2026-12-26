@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { controls, screen } from "../gl/decals";
-import { click, tap } from "./sound";
+import { tap } from "./sound";
 import { clamp, Spring } from "./springs";
 import type { Act, Rig } from "./stage";
 import { CREAM, CU, print, tone } from "./surfaces";
@@ -162,7 +162,6 @@ export const steering = (rig: Rig): Act => {
   const press = (i: number) => {
     pressed = i;
     caps[i].down = 0.13;
-    click(0.3);
     tap(7);
     const n = caps[i].name;
     if (!SPEAKS.includes(n)) return;

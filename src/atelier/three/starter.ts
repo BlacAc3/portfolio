@@ -1,8 +1,9 @@
 import { start as word } from "../gl/decals";
-import { click, clunk, hum, tap } from "./sound";
+import { startEngine, stopEngine, tap, warmEngine } from "./sound";
 import { Spring } from "./springs";
 import type { Act, Rig } from "./stage";
 import { print, tone } from "./surfaces";
+import { RUN } from "./v12";
 
 const OPEN = 2.3;
 const AMBER = tone([1, 0.27, 0.05]);
@@ -28,25 +29,22 @@ export const starter = (rig: Rig): Act => {
   const lift = new Spring(0, 11, 0.55);
   const push = new Spring(0, 42, 0.75);
   const light = new Spring(0.35, 9);
-  const engine = hum("engine");
   let open = false;
   let pressed = false;
   let running = false;
   let ran = 0;
   let hint = 0;
   let after = 0;
-  let shut = true;
 
   const press = () => {
     if (pressed) return;
     pressed = true;
-    clunk();
     tap(18);
   };
   const release = () => {
     if (!pressed) return;
     pressed = false;
-    click(0.4);
+    startEngine();
     running = true;
     ran = 0;
     rig.tell("start");
@@ -54,8 +52,7 @@ export const starter = (rig: Rig): Act => {
   const toggle = (to = !open) => {
     if (to === open) return;
     open = to;
-    shut = false;
-    click(0.6);
+    if (open) setTimeout(warmEngine, 160);
     tap();
   };
   const onButton = (x: number, y: number) => {
@@ -86,16 +83,13 @@ export const starter = (rig: Rig): Act => {
       let busy = lift.step(open ? OPEN : hint > 0 ? 0.32 : 0, dt);
       if (lift.x < 0) {
         lift.x = 0;
-        if (lift.v < -1.5 && !shut) clunk();
         lift.v *= -0.28;
-        shut = Math.abs(lift.v) < 0.2;
       }
       guard.rotation.x = -lift.x;
       busy = push.step(pressed ? 0.062 : 0, dt, 0.0002) || busy;
       if (running) {
         ran += dt;
-        if (ran > 4.2) running = false;
-        engine(Math.min(1, 0.12 + 0.5 * Math.exp(-((ran - 0.8) ** 2) * 5)), ran > 0.15 && ran < 3.4 ? 0.09 : 0);
+        if (ran > RUN) running = false;
         busy = true;
       }
       const breath = awake ? 0.12 * Math.sin(now * 0.0021) : 0;
@@ -103,7 +97,7 @@ export const starter = (rig: Rig): Act => {
       busy = light.step(want, dt, 0.004) || busy || awake;
       glow.emissiveIntensity = light.x * 0.95;
       // A running engine is felt more than seen.
-      const shiver = running && !rig.calm ? Math.sin(now * 0.19) * 0.0022 * Math.min(1, 4.2 - ran) : 0;
+      const shiver = running && !rig.calm ? Math.sin(now * 0.19) * 0.0022 * Math.min(1, RUN - ran) : 0;
       button.position.y = -push.x + shiver;
       return busy || hint > 0 || after > 0;
     },
@@ -139,6 +133,6 @@ export const starter = (rig: Rig): Act => {
     nudge: () => {
       if (!open) hint = 0.2;
     },
-    dispose: () => engine(0, 0),
+    dispose: stopEngine,
   };
 };

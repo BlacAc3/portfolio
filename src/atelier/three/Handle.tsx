@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { reducedMotion } from "../loop";
+import { free, reducedMotion } from "../loop";
 import { PROPS, type PropName } from "./props";
 import { live as stages } from "./registry";
 import type { Mounted } from "./stage";
@@ -63,6 +63,7 @@ const Handle = ({ name, place, onAct, first, shown = true }: Props) => {
         // Its lettering is drawn in the site's own typefaces, so wait for those too.
         const faces = info.faces.map((f) => document.fonts.load(f));
         const [{ mount }] = await Promise.all([import("./stage"), Promise.allSettled(faces)]);
+        await free();
         if (gone) return;
         const m = await mount(view.current!, name, {
           tell: (id) => {

@@ -149,8 +149,19 @@ Native scroll-driven CSS, which runs off the main thread ([InfoQ](https://infoq.
 
 - The page used to count chapters 1 to 8 as gears. "8" above "Boxing" read as a score, so the numbers went. **[chosen]**
 - A pit board [gives a driver a whole message in one glance](https://jalopnik.com/2039883/why-f1-still-uses-pit-boards), often [one or two words, under the driver's name](https://f1chronicle.com/what-are-the-pit-boards-in-formula-1/). **[source]** Ours says the chapter's name, then details from it.
-- Boards are tubular aluminium with slots for loose letters, [often in bright yellow or green](https://www.tegiwa.com/collections/bg-racing/products/bg-racing-large-silver-pit-board-kit-and-bag). **[source]** Row and letter sizes were not found, so ours are **[chosen]**: nine slots, which fits the longest word.
-- The lights along the top fill once over the whole story.
+- Drawn as an object, not a dashboard: a lacquered carbon frame with a grip cut through it, and one brushed titanium plate a chapter, engraved and filled with cream. A new plate slides up over the last. **[chosen]**
+- The copper line along the bottom fills once over the whole story.
+
+## Sound: one engine
+
+- The start button is the only thing on the site that makes a sound: a V12 cranks, catches, flares, idles and dies away. Everything else is silent by request. **[chosen]**
+- It is worked out in code (`three/v12.ts`), as no recording with a clearly free licence was found.
+
+## Page background: handmade paper
+
+- Unryu paper has [long fibres set in the sheet, giving a cloud-like texture](https://kozo.studio/products/unryu-kozo-paper-white). **[source]**
+- Behind text, texture should be [light and low in contrast](https://webflow.com/blog/web-textures). **[source]**
+- It is a ready-made repeating image, because [live noise filters have slowed scrolling](https://bugs.webkit.org/show_bug.cgi?id=287982). **[source]** `design/paper.py` makes both sheets.
 
 ## Light mode: the garden
 
@@ -172,3 +183,11 @@ Native scroll-driven CSS, which runs off the main thread ([InfoQ](https://infoq.
 2. One real-world scale per section, so stitches, weave and grain agree with each other.
 3. Materials are drawn by code: no photos, no borrowed assets.
 4. Reduced motion: sheets change without sliding, no particles, lights skipped.
+
+## Changing between dark and light
+
+- **Into light: a wide, flat brush.** Dry-brush streaks appear because each bristle runs out of ink on its own while the brush moves fast, and [thresholding the paper's height](https://eprints.bournemouth.ac.uk/21093/1/Painterly%20rendering%20techniques.pdf) gives the broken edge. The marks therefore stay where they are laid, and only the brush moves. White is kept to a light band of streaks; the screen is never white. **[chosen]**
+- **Into dark: a racing car.** An original shape within the [2026 limits](https://f1chronicle.com/2026-f1-car-dimensions/): 3400 mm between axles, 1900 mm wide, tyres 280 and 375 mm. No team's colours or marks. The dark page opens out behind it like a slipstream. **[chosen]**
+- **Why it does not flicker:** the browser holds a picture of the old page, and one mask uncovers the new one. Its [own cross-fade is switched off](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using), as that shows old and new words at once. The rest of the page waits until the switch is over.
+- With reduced motion, or in browsers that cannot do this, the page simply changes.
+- Made by `design/models/brush.py`, `design/models/f1.py` and `design/wipe.py`; played by `src/atelier/sweep.ts`.

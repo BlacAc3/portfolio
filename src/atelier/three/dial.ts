@@ -1,5 +1,4 @@
 import { DIAL_FROM, DIAL_SWEEP, gauge } from "../gl/decals";
-import { hum } from "./sound";
 import type { Act, Rig } from "./stage";
 import { print } from "./surfaces";
 
@@ -34,7 +33,6 @@ export const dial = (rig: Rig): Act => {
     gauge(ctx, s, s, [s / 2, s / 2, s / 2 / 0.9]);
   }, 0.9, 1024);
 
-  const engine = hum("engine");
   let revs = rig.calm ? LAUNCH : 0;
   let pos = revs;
   let vel = 0;
@@ -67,7 +65,6 @@ export const dial = (rig: Rig): Act => {
         gears[0].rotation.y += turn;
         gears[1].rotation.y -= turn * (20 / 11);
       }
-      engine(Math.min(1, pos / 10), held || revs > LAUNCH + 0.4 ? 0.13 : 0);
       return awake || held || Math.abs(revs - pos) > 0.004 || Math.abs(want - revs) > 0.004;
     },
     over: (x, y) => (Math.hypot(x, y) < 1 ? "pointer" : null),
@@ -83,6 +80,5 @@ export const dial = (rig: Rig): Act => {
       held = down;
       if (down) used = true;
     },
-    dispose: () => engine(0, 0),
   };
 };

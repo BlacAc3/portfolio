@@ -1,5 +1,4 @@
 import { air } from "./matter";
-import { chime } from "./sound";
 import type { Act, Rig } from "./stage";
 
 /** Two pendulums: the glass on its cord, and the clapper and strip inside it, moved by the page's breeze. */
@@ -7,13 +6,11 @@ export const bell = (rig: Rig): Act => {
   const glass = rig.part("Bell");
   const strip = rig.part("Strip");
   let a = 0, va = 0, b = 0, vb = 0, spin = 0, vs = 0;
-  let last = 0;
 
   const push = (k: number) => {
     va += 0.5 * k;
     vb -= 2.2 * k;
     vs += 1.6 * k;
-    chime(0.7);
     rig.tell("ring");
   };
 
@@ -35,10 +32,6 @@ export const bell = (rig: Rig): Act => {
       if (Math.abs(b) > 0.30) {
         b = 0.30 * Math.sign(b);
         vb *= -0.45;
-        if (now - last > 700) {
-          last = now;
-          chime(Math.min(0.6, 0.15 + Math.abs(vb) * 0.2));
-        }
       }
       glass.rotation.z = a;
       strip.rotation.z = b;

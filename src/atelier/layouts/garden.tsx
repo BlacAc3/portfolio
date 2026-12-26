@@ -75,7 +75,7 @@ const Shelf = () => {
 
 /** Pressed leather, hung from a rail like a picture. */
 const PRESSED: SurfaceLook = { kind: "hide", scale: 2, engrave: 1, decal: bamboo };
-const RAKED: SurfaceLook = { kind: "sand", scale: 2, object: (w, h) => [w * 0.56, h * 0.46, Math.min(w, h) * 0.62] };
+const RAKED: SurfaceLook = { kind: "sand", scale: 2, object: (w, h) => [w * 0.515, h * 0.48, Math.min(w, h) * 0.53] };
 
 const Art = () => (
   <section className="g-art" data-part="art">
@@ -118,7 +118,11 @@ const Questions = () => {
     <section className="g-faq" data-part="faq">
       <div className="wrap g-offset">
         <div className="g-aside g-tray" aria-hidden="true">
-          <Surface look={FRAME} />
+          {(["top", "right", "bottom", "left"] as const).map((side, i) => (
+            <div key={side} className={`g-side is-${side}`}>
+              <Surface look={i % 2 ? FRAME : SHELF} />
+            </div>
+          ))}
           <div className="g-sand">
             <Surface look={RAKED} />
           </div>

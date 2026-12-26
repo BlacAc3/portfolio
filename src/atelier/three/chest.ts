@@ -1,4 +1,4 @@
-import { knock, tap } from "./sound";
+import { tap } from "./sound";
 import { clamp, Spring } from "./springs";
 import type { Act, Rig } from "./stage";
 
@@ -12,7 +12,7 @@ const FRONT = 0.8;
 
 /** Three drawers on wooden runners. Pull one, or tap it; opening one lets the last slide home. */
 export const chest = (rig: Rig): Act => {
-  const drawers = ROWS.map((r) => ({ ...r, body: rig.part(r.part), slide: new Spring(0, 8.5, 0.92), to: 0, home: true }));
+  const drawers = ROWS.map((r) => ({ ...r, body: rig.part(r.part), slide: new Spring(0, 8.5, 0.92), to: 0 }));
   let held: (typeof drawers)[number] | null = null;
   let hint = 0;
 
@@ -26,16 +26,11 @@ export const chest = (rig: Rig): Act => {
     });
   const settle = (d: (typeof drawers)[number], open: boolean) => {
     d.to = open ? OPEN : 0;
-    d.home = false;
     if (open) {
       drawers.forEach((o) => {
-        if (o !== d && o.to) {
-          o.to = 0;
-          o.home = false;
-        }
+        if (o !== d) o.to = 0;
       });
       rig.tell(d.id);
-      knock(0.3);
       tap();
     } else if (!drawers.some((o) => o.to)) rig.tell("");
   };
@@ -46,11 +41,6 @@ export const chest = (rig: Rig): Act => {
       let busy = hint > 0;
       for (const d of drawers) {
         if (d !== held) busy = d.slide.step(hint > 0 && d.id === "middle" ? 0.2 : d.to, dt) || busy;
-        // It meets the back of the case with a soft knock.
-        if (d.slide.x <= 0.004 && !d.home && !d.to && d !== held) {
-          d.home = true;
-          knock(clamp(0.3 - d.slide.v * 0.08, 0.2, 0.7));
-        }
         if (d.slide.x < 0) d.slide.set(0);
         d.body.position.z = d.slide.x;
       }
@@ -69,7 +59,6 @@ export const chest = (rig: Rig): Act => {
       const was = held.slide.x;
       held.slide.x = clamp(was + pull, 0, OPEN * 1.04);
       held.slide.v = (held.slide.x - was) / dt;
-      held.home = false;
     },
     up: (tapped) => {
       if (!held) return;

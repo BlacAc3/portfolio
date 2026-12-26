@@ -7,7 +7,7 @@ import { BRAKES, drive, onGrid, SPIN, survey, type Point } from "./race";
 
 export const N = 420;
 
-export const sample = () => {
+const walk = () => {
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", LOOP);
   const length = path.getTotalLength();
@@ -17,6 +17,10 @@ export const sample = () => {
   const at = (i: number) => pts[(((i + line) % N) + N) % N];
   return { length, at };
 };
+
+let sampled: ReturnType<typeof walk> | null = null;
+/** The line never changes, and walking along it is slow, so that is done once. */
+export const sample = () => (sampled ??= walk());
 
 const trail = (points: Point[], a: number, b: number) =>
   "M" + Array.from({ length: b - a + 1 }, (_, i) => points[(a + i) % N]).map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join("L");

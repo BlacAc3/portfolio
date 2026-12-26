@@ -386,6 +386,23 @@ export const setAngle = (canvas: Element | null, radians: number) => {
   if (s) s.angle = radians;
 };
 
+/** What each mode is made of. */
+const MATERIALS: Record<Light, Kind[]> = {
+  garden: ["washi", "hinoki", "moss", "hide", "sand"],
+  studio: ["asphalt", "aluminium", "carbon", "leather", "walnut"],
+};
+
+/** Compiles the other mode's materials ahead of time, one after another, so a switch finds them ready. */
+export const compile = async (light: Light) => {
+  if (!setup() || !parallel()) return;
+  for (const kind of [light, ...MATERIALS[light]]) {
+    if (gl!.isContextLost()) return;
+    const p = program(kind, kind === light ? LIGHTS[light] : bakeSource(kind as Kind));
+    while (!gl!.isContextLost() && !gl!.getProgramParameter(p, parallel()!.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 60));
+  }
+  if (light === "garden" && !gl!.isContextLost()) shade();
+};
+
 /**
  * Resolves once everything on screen is drawn, or after `limit` ms. The page
  * is frozen during a view transition, with no animation frames and no
@@ -394,6 +411,8 @@ export const setAngle = (canvas: Element | null, radians: number) => {
 export const settled = (limit: number) =>
   new Promise<void>((done) => {
     const end = performance.now() + limit;
+    // Nothing is moving meanwhile, so work in the largest pieces.
+    strip = 384;
     const step = () => {
       const here = [...surfaces.values()].filter((s) => {
         const r = s.canvas.getBoundingClientRect();

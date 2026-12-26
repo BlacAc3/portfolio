@@ -51,7 +51,6 @@
 [data-theme="garden"] .switch label:has(:checked) { box-shadow: 0 1px 3px rgb(40 48 30 / 0.28); }
 [data-theme="garden"] .sheet.is-new { box-shadow: 0 0 80px rgb(40 48 30 / 0.4); }
 [data-theme="garden"] .sheet.is-new::before { width: 5px; background: linear-gradient(90deg, #fffef8, #cdd2c2); }
-[data-theme="garden"]::view-transition-old(root) { background: #050506; }
 [data-theme="garden"] .prop-hint { background: rgb(247 248 241 / 0.94); color: var(--ink); font-weight: 500; box-shadow: 0 1px 4px rgb(40 48 30 / 0.22); }
 [data-theme="garden"] .prop-keys :is(button, span) { background: var(--card); color: var(--ink); box-shadow: 0 1px 5px rgb(40 48 30 / 0.3); }
 [data-theme="garden"] .prop-keys :is(button:focus-visible, input:focus-visible + span) { outline-color: var(--ink); }
@@ -166,7 +165,15 @@
 .g-pin { position: absolute; top: 0; left: 50%; width: 0.7rem; height: 0.7rem; margin-left: -0.35rem; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #f3dba4, #b68a43 55%, #6d4d1e); box-shadow: 1px 3px 4px rgb(40 48 30 / 0.4); }
 .g-rail { position: relative; z-index: 1; flex: none; height: 1.15rem; margin: 0 -0.7rem; border-radius: 3px; overflow: hidden; background: #dcbf95; box-shadow: 0 5px 9px rgb(40 48 30 / 0.28); }
 .g-hide { position: relative; flex: 1; margin: -2px 0; background: #b9804f; box-shadow: var(--lift); }
-.g-tray { aspect-ratio: 4 / 5; padding: 1.1rem; background: #dcbf95; box-shadow: var(--lift); }
+.g-tray { --rail: 1.35rem; aspect-ratio: 4 / 5; padding: var(--rail); border-radius: 3px; background: #dcbf95; box-shadow: 0 1px 2px rgb(40 48 30 / 0.35), var(--lift); }
+/* Four rails mitred at the corners, the grain following each one. */
+.g-side { position: absolute; background: #dcbf95; }
+.g-side:is(.is-top, .is-bottom) { left: 0; right: 0; height: var(--rail); }
+.g-side:is(.is-left, .is-right) { top: 0; bottom: 0; width: var(--rail); }
+.g-side.is-top { top: 0; clip-path: polygon(0 0, 100% 0, calc(100% - var(--rail)) 100%, var(--rail) 100%); }
+.g-side.is-bottom { bottom: 0; clip-path: polygon(var(--rail) 0, calc(100% - var(--rail)) 0, 100% 100%, 0 100%); }
+.g-side.is-left { left: 0; clip-path: polygon(0 0, 100% var(--rail), 100% calc(100% - var(--rail)), 0 100%); filter: brightness(1.03); }
+.g-side.is-right { right: 0; clip-path: polygon(0 var(--rail), 100% 0, 100% 100%, 0 calc(100% - var(--rail))); filter: brightness(0.93); }
 .g-sand { position: relative; height: 100%; background: #b9b8aa; box-shadow: 0 0 0 1px rgb(60 36 14 / 0.4); }
 .g-sand::after { content: ""; position: absolute; inset: 0; box-shadow: inset 5px 8px 12px rgb(40 34 18 / 0.42), inset -1px -1px 3px rgb(40 34 18 / 0.25); }
 .g-art { padding: 0 0 var(--pad); }
@@ -176,6 +183,9 @@
 .g-art li p { color: var(--mute); }
 .g-offset > .btn { width: fit-content; margin-top: 1.5rem; }
 .g-faq { padding: 0 0 var(--pad); }
+/* The other way round from the section above: words first, picture on the right. */
+.g-faq .g-offset > :not(.g-aside) { margin-left: 0; }
+.g-faq .g-aside { left: auto; right: 0; }
 .g-questions { margin-top: 2.5rem; }
 [data-theme="garden"] summary { grid-template-columns: minmax(0, 1fr) 1.2rem; min-height: 5.25rem; font: 400 1.5rem/1.3 var(--display); }
 [data-theme="garden"] details p { padding-left: 0; }
@@ -277,3 +287,6 @@
     @keyframes g-stand { from { opacity: 0; translate: 0 -1rem; } }
   }
 }
+
+/* The same paper as the dark mode, undyed. */
+:root[data-theme="garden"], [data-theme="garden"] :is(body, .sheet, .dawn) { background-image: url("/paper/light.webp"); background-size: 600px; }

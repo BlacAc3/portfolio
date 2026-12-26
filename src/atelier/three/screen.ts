@@ -1,4 +1,4 @@
-import { knock, tap } from "./sound";
+import { tap } from "./sound";
 import { clamp, Spring } from "./springs";
 import type { Act, Rig } from "./stage";
 
@@ -11,7 +11,6 @@ export const screen = (rig: Rig): Act => {
   const slide = new Spring(START, 6.5, 1);
   let to = START;
   let held = false;
-  let end = true;
 
   const over = (x: number, y: number) => {
     const [ax, ay] = rig.screen(panel, -1.55, 2.25, 0.1);
@@ -20,7 +19,6 @@ export const screen = (rig: Rig): Act => {
   };
   const go = (x: number) => {
     to = clamp(x, 0, FAR);
-    end = false;
     rig.tell(to > FAR * 0.8 ? "open" : to < FAR * 0.15 ? "shut" : "half");
     tap();
   };
@@ -28,11 +26,6 @@ export const screen = (rig: Rig): Act => {
   return {
     update: (dt) => {
       const busy = held || slide.step(to, dt);
-      // A soft knock as it reaches either post.
-      if (!held && !end && (to === 0 || to === FAR) && Math.abs(slide.x - to) < 0.012) {
-        end = true;
-        knock(0.35);
-      }
       panel.position.x = slide.x;
       return busy;
     },

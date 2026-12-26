@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { drawLeaf } from "./garden/leaf";
 import { onFrame, reducedMotion, wake } from "./loop";
 import { useStyle } from "./style";
 
@@ -66,7 +67,7 @@ const heat = (t: number) => {
 const SHUTTER = 1 / 55;
 const GRAVITY = 1500;
 
-const sparks = () => {
+export const sparks = () => {
   const all: Spark[] = [];
   const max = innerWidth < 720 ? 120 : 250;
 
@@ -257,13 +258,6 @@ interface Leaf {
   hue: number;
 }
 
-/** Face and paler back of a young, a grown and a turning leaf. */
-const GREENS = [
-  ["#7f9a44", "#5f7d33", "#b9c78c"],
-  ["#5d7a3a", "#42602d", "#9fb07f"],
-  ["#a8a04a", "#868038", "#cfc993"],
-];
-
 /** A few bamboo leaves on the same breeze that moves the shadows. */
 const leaves = () => {
   const make = (y = Math.random() * innerHeight): Leaf => ({
@@ -303,41 +297,7 @@ const leaves = () => {
         if (p.x > innerWidth + 60) p.x = -50;
         const L = 27 * p.z;
         const face = Math.cos(p.roll);
-        const w = L * 0.17 * Math.max(Math.abs(face), 0.14);
-        const bend = L * (p.curl + 0.12 * Math.sin(t * 0.8));
-        const [mid, edge, back] = GREENS[p.hue];
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.spin + sway * 0.009);
-        const half = (s: number) => {
-          ctx.beginPath();
-          ctx.moveTo(-L, 0);
-          ctx.bezierCurveTo(-L * 0.5, bend * 0.5 + s * w * 1.25, L * 0.25, bend + s * w * 1.05, L, bend * 0.3);
-          ctx.bezierCurveTo(L * 0.25, bend, -L * 0.5, bend * 0.5, -L, 0);
-          ctx.fill();
-        };
-        // The two halves of the blade meet at the rib and catch the light differently.
-        ctx.globalAlpha = 0.95;
-        ctx.fillStyle = face < 0 ? back : mid;
-        half(-1);
-        ctx.fillStyle = face < 0 ? mid : edge;
-        half(1);
-        ctx.strokeStyle = face < 0 ? edge : back;
-        ctx.globalAlpha = 0.7;
-        ctx.lineWidth = 0.55 * p.z;
-        ctx.beginPath();
-        ctx.moveTo(-L * 1.12, -L * 0.03);
-        ctx.quadraticCurveTo(0, bend * 0.9, L * 0.94, bend * 0.32);
-        ctx.stroke();
-        // Long parallel veins, barely there.
-        ctx.globalAlpha = 0.2;
-        for (const s of [-0.5, 0.5]) {
-          ctx.beginPath();
-          ctx.moveTo(-L * 0.85, 0);
-          ctx.bezierCurveTo(-L * 0.4, bend * 0.5 + s * w * 1.1, L * 0.3, bend + s * w * 0.9, L * 0.85, bend * 0.4);
-          ctx.stroke();
-        }
-        ctx.restore();
+        drawLeaf(ctx, p.x, p.y, p.spin + sway * 0.009, L, face, L * (p.curl + 0.12 * Math.sin(t * 0.8)), p.hue);
       }
       return true;
     },

@@ -6,7 +6,6 @@ import { Notes, type ActAt } from "../Notes";
 import { service } from "../style";
 import Surface from "../Surface";
 import Handle from "../three/Handle";
-import { knock } from "../three/sound";
 
 const WOOD: SurfaceLook = { kind: "hinoki", scale: 2 };
 /** Lying flat above a screen on phones and tablets, it is one long board. */
@@ -57,10 +56,7 @@ const Screens = ({ plates }: { plates: Plate[] }) => {
     };
   }, [wide, plates]);
 
-  const slide = (i: number) => {
-    if (i !== open) knock(0.35);
-    setOpen(i);
-  };
+  const slide = (i: number) => setOpen(i);
   const keys = (e: KeyboardEvent, i: number) => {
     const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: plates.length - 1 }[e.key];
     if (to === undefined || !plates[to]) return;

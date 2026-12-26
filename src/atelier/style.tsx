@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { flushSync } from "react-dom";
 import { STYLES, type Style } from "./content";
 import { settled } from "./gl/engine";
-import { reducedMotion } from "./loop";
+import { arrange, reducedMotion } from "./loop";
+import { canSweep, ready, sweep } from "./sweep";
 
 const KEY = "atelier-style";
 const Ctx = createContext<{ style: Style; setStyle: (s: Style) => void } | null>(null);
@@ -62,6 +63,13 @@ export const StyleProvider = ({ children }: { children: ReactNode }) => {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", STYLES[style].themeColor);
   }, [style]);
 
+  // What the next switch needs is fetched ahead of time, once the page has settled.
+  useEffect(() => {
+    if (reducedMotion() || !canSweep()) return;
+    const id = window.setTimeout(() => ready(style === "garden" ? "pitlane" : "garden"), 2500);
+    return () => clearTimeout(id);
+  }, [style]);
+
   const again = useRef<(next: Style) => void>(() => {});
   const change = useCallback((next: Style) => {
     if (switching) {
@@ -77,15 +85,13 @@ export const StyleProvider = ({ children }: { children: ReactNode }) => {
       flushSync(() => set(next));
       returnTo(was);
     };
-    if (reducedMotion() || !document.startViewTransition) return apply();
-    // The new style is itself a sheet pushed over the old one.
+    if (reducedMotion() || !canSweep()) return apply();
     switching = true;
     document.documentElement.classList.add("restyling");
-    const t = document.startViewTransition(async () => {
-      apply();
-      await settled(900);
-    });
-    t.finished.finally(() => {
+    sweep(next, apply, () => {
+      arrange();
+      return settled(700);
+    }).finally(() => {
       switching = false;
       document.documentElement.classList.remove("restyling");
       const then = waiting;

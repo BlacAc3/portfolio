@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { STYLES, type Style } from "./content";
 import Mark from "./Mark";
 import { useStyle } from "./style";
-import { click, knock, setSound, soundOn } from "./three/sound";
+import { setSound, soundOn } from "./three/sound";
 
 const LINKS = [
   { to: "/", label: "Home" },
@@ -29,14 +29,12 @@ const StyleSwitch = () => {
   );
 };
 
-/** The objects' mechanical sounds: off until asked for. */
+/** The engine behind the start button, the only thing here with a sound: off until asked for. */
 const SoundSwitch = () => {
-  const { style } = useStyle();
   const [on, set] = useState(soundOn);
   const flip = () => {
     setSound(!on);
     set(!on);
-    if (!on) (style === "garden" ? knock : click)(0.6);
   };
   return (
     <button type="button" className="sound" aria-pressed={on} aria-label="Sound" onClick={flip}>
@@ -98,7 +96,7 @@ const Nav = () => {
             </li>
           ))}
           <li>
-            <SoundSwitch />
+            {style === "pitlane" && <SoundSwitch />}
           </li>
           <li className="nav-dot" aria-hidden="true" style={{ opacity: dot === null ? 0 : 1, transform: `translateX(${dot ?? 0}px)` }} />
         </ul>

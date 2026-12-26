@@ -1,4 +1,3 @@
-import { drop, knock } from "./sound";
 import type { Act, Rig } from "./stage";
 
 /** Mouth up and resting on its stone, and mouth down and pouring, in radians. */
@@ -43,7 +42,6 @@ export const tipper = (rig: Rig): Act => {
         }
       }
       if (tipping) {
-        const down = turn > DOWN - 0.12;
         if (turn > 0.1) water = Math.max(0, water - dt * 1.25);
         flow += ((turn > 0.12 && water > 0.03 ? 1 : 0) - flow) * Math.min(1, dt * 12);
         // Weight either side of the axle, against a little friction.
@@ -51,12 +49,10 @@ export const tipper = (rig: Rig): Act => {
         turn += speed * dt;
         if (turn > DOWN) {
           turn = DOWN;
-          if (down && speed > 1) drop();
           speed *= -0.12;
         }
         if (turn < REST) {
           turn = REST;
-          if (speed < -0.5) knock(0.95);
           speed *= -0.24;
           if (Math.abs(speed) < 0.12 && water < 0.2) {
             speed = 0;

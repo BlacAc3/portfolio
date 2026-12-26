@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import type { Plate } from "./content";
-import { click } from "./three/sound";
 
 /** Which control was used last, and when. */
 export interface ActAt {
@@ -16,7 +15,7 @@ export const Notes = ({ plate, act }: { plate: Plate; act: ActAt | null }) => {
     const later: number[] = [];
     if (act.id === "start") {
       // One press, and the jobs run themselves, in order.
-      plate.notes.forEach((_, i) => later.push(window.setTimeout(() => { setLit(i); click(0.2); }, 450 + i * 1050)));
+      plate.notes.forEach((_, i) => later.push(window.setTimeout(() => setLit(i), 450 + i * 1050)));
       later.push(window.setTimeout(() => setLit(-1), 4600));
     } else {
       const n = plate.proof?.[act.id];

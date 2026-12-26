@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { tyre as paint } from "../gl/decals";
-import { click, clunk, hum, tap } from "./sound";
+import { tap } from "./sound";
 import { clamp } from "./springs";
 import { shadeOf, type Act, type Rig } from "./stage";
 import { print } from "./surfaces";
@@ -56,7 +56,6 @@ export const tyres = (rig: Rig): Act => {
   let rock = 1.4;
   let rocked = 0;
   let held = -1;
-  const whirr = hum("tyre");
 
   const put = (w: Wheel, t: number, roll: number, way: 1 | -1) => {
     // t: 0 standing, 1 lying. Between them one goes round the front and the other round the back.
@@ -92,7 +91,6 @@ export const tyres = (rig: Rig): Act => {
   const change = () => {
     if (swap < 1) return;
     swap = 0;
-    click(0.5);
     rig.tell("swap");
   };
 
@@ -105,11 +103,9 @@ export const tyres = (rig: Rig): Act => {
         if (swap === 1) {
           up = 1 - up;
           rock = 1;
-          clunk();
           tap(14);
         }
       }
-      let fastest = 0;
       wheels.forEach((w, i) => {
         if (i === held) return;
         w.angle += w.speed * dt;
@@ -117,9 +113,7 @@ export const tyres = (rig: Rig): Act => {
         w.speed *= Math.exp(-dt * 0.55);
         w.speed -= Math.sign(w.speed) * Math.min(Math.abs(w.speed), dt * 0.35);
         if (w.speed) busy = true;
-        fastest = Math.max(fastest, Math.abs(w.speed));
       });
-      whirr(Math.min(fastest / 22, 1), swap < 1 ? 0 : Math.min(fastest / 60, 0.14));
       rock *= Math.exp(-dt * 0.9);
       const roll = rig.calm ? 0 : Math.sin(now * 0.0042) * 0.018 * rock;
       const going = awake && rock > 0.02;
@@ -167,6 +161,5 @@ export const tyres = (rig: Rig): Act => {
     nudge: () => {
       wheels[up].speed = -1.6;
     },
-    dispose: () => whirr(0, 0),
   };
 };
